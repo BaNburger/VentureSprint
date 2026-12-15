@@ -692,6 +692,25 @@ html.is-present .slide a { cursor: pointer; }
 .timer::before { content: ""; width: 0.6em; height: 0.6em; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3.5 2'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3.5 2'/%3E%3C/svg%3E") center / contain no-repeat; }
 .timer.is-running { background: var(--primary); color: var(--primary-foreground); }
 .timer.is-done { border-color: var(--key); color: var(--key); background: var(--background); }
+/* The read-out's countdown on the whole screen (data-full, Bastian 2026-12-15): blue while it
+   runs, yellow from 1:00, red at 0:00 and flashing until a click closes it. Room only. */
+.timer-full { position: absolute; inset: 0; z-index: 60; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 28px; background: var(--primary); color: var(--primary-foreground); cursor: pointer; user-select: none; }
+.timer-full.is-live { display: flex; }
+.timer-full .tf-digits { font: 700 440px/0.9 var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.timer-full .tf-hint { font: 600 32px/1.2 var(--font-sans); opacity: 0.8; }
+.timer-full.is-paused .tf-digits { opacity: 0.55; }
+.timer-full.is-warn { background: var(--marker); color: var(--foreground); }
+.timer-full.is-done { background: var(--key); color: #fff; animation: ae-time-up 1s steps(1, end) infinite; }
+@keyframes ae-time-up { 50% { background: var(--background); color: var(--key); } }
+@media (prefers-reduced-motion: reduce) { .timer-full.is-done { animation: none; } }
+.timer-full .tf-close { position: absolute; top: 36px; right: 44px; width: 72px; height: 72px; border-radius: 50%; border: 3px solid currentColor; background: transparent; color: inherit; font: 500 48px/1 var(--font-sans); cursor: pointer; opacity: 0.75; }
+.timer-full .tf-close:hover, .timer-full .tf-close:focus-visible { opacity: 1; }
+/* The minutes in a timed slide's title, − and + on hover (titleMinutes in deck.js). */
+.mins-n { position: relative; display: inline-block; }
+.mins-tools { position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); padding-bottom: 8px; display: flex; gap: 8px; opacity: 0; pointer-events: none; transition: opacity 0.15s; z-index: 5; }
+.mins:hover .mins-tools, .mins:focus-within .mins-tools { opacity: 1; pointer-events: auto; }
+.mins-step { width: 52px; height: 52px; border-radius: 50%; border: 2px solid var(--primary); background: var(--background); color: var(--primary); font: 700 34px/1 var(--font-sans); cursor: pointer; display: grid; place-items: center; padding: 0; box-shadow: 0 2px 10px hsl(0 0% 0% / 0.12); }
+.mins-step:hover, .mins-step:focus-visible { background: var(--primary); color: var(--primary-foreground); outline: none; }
 
 .shot { border: 1px solid var(--border); border-radius: 14px; overflow: hidden; box-shadow: var(--shadow-card); background: var(--background); }
 .shot .bar { height: 36px; background: var(--muted); display: flex; gap: 10px; align-items: center; padding: 0 16px; }
@@ -877,6 +896,9 @@ a.clip-link { grid-row: 4; justify-self: start; margin-top: 6px; font: 500 24px 
 figure.clip.is-remote .clip-remote { display: block; position: absolute; left: 50%; top: 50%; transform: translate(-50%, 110px); font-size: 26px; font-weight: 600; }
 .clip-player { position: absolute; inset: 0; z-index: 5; width: 100%; height: 100%; border: 0; background: #000; }
 .clip-stop { position: absolute; z-index: 6; right: 18px; top: 18px; }
+.clip-fallback { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; padding: 40px; text-align: center; color: hsl(220 30% 90%); font-size: 28px; line-height: 1.3; }
+.clip-open { display: inline-flex; align-items: center; gap: 12px; padding: 14px 30px; border-radius: 999px; background: var(--primary); color: var(--primary-foreground); font: 700 30px/1.2 var(--font-sans); text-decoration: none; }
+.clip-open .icon { width: 28px; height: 28px; }
 html.is-print .clip-play { cursor: default; }
 html.is-print .clip-note, html.is-print .clip-player, html.is-print .clip-stop { display: none !important; }
 
@@ -1351,6 +1373,26 @@ html.is-print .anchor-peek { display: none !important; }
 [data-explore] button.is-on { background: var(--primary); border-color: var(--primary); color: var(--primary-foreground); }
 .xctl { display: flex; gap: 8px; justify-content: flex-end; align-items: center; }
 .xctl .xctl-gap { width: 18px; }
+/* Stage line over the founder's day (deck.js "Stage line", Bastian 2026-12-15): one button per
+   stage, each with a bar of how its day splits, read left to right as the course goes on. */
+.slide .content.day-stages { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 16px; align-content: center; }
+/* With a sub line the drawing gets less height: it scales down to its row instead of running onto the footer (M10 #76). */
+.slide .content.day-stages > [data-when] { min-height: 0; }
+.slide .content.day-stages > [data-when] > .anchor { height: 100%; display: flex; justify-content: center; }
+.slide .content.day-stages .anchor svg { width: auto; max-width: 100%; max-height: 100%; }
+.xctl.stage-line { justify-content: stretch; gap: 14px; }
+[data-explore] .stage-line button { flex: 1 1 0; display: grid; gap: 10px; padding: 12px 20px 14px; border-radius: 14px; text-align: left; }
+.stage-line .stage-name { font: 700 26px/1.1 var(--font-sans); }
+.stage-mix { display: flex; gap: 2px; height: 14px; border-radius: 7px; overflow: hidden; }
+.stage-seg { display: block; min-width: 3px; }
+.stage-seg.c-blue { background: var(--primary); }
+.stage-seg.c-navy { background: var(--diagram-navy); }
+.stage-seg.c-purple { background: var(--diagram-purple); }
+.stage-seg.c-ink { background: var(--foreground); }
+.stage-seg.c-yellow { background: var(--marker); }
+.stage-seg.c-soft { background: hsl(220 14% 84%); }
+[data-explore] .stage-line button.is-on { background: var(--background); color: var(--primary); border-color: var(--primary); box-shadow: inset 0 0 0 2px var(--primary); }
+[data-explore] .stage-line button:not(.is-on) .stage-name { color: var(--muted-foreground); }
 .xchart { display: grid; grid-template-rows: auto 1fr auto; gap: 14px; min-height: 0; }
 .xplot { position: relative; display: grid; align-content: start; gap: 14px; cursor: pointer; min-height: var(--plot-h, 0); }
 .xrow { display: grid; grid-template-columns: var(--xlab-w, 220px) 1fr; align-items: center; }
@@ -2020,7 +2062,8 @@ html.is-print:not(.show-all) .media-split:has(> [data-hold]), .media-split:has(>
 
 /* The short form: a quiet strip under or beside the exhibit, at most three lines. */
 .slide .content.dv-chart { display: grid; grid-template-rows: 1fr auto; gap: 24px; align-content: end; }
-.dv-chart > svg { align-self: center; }
+.dv-chart > svg { align-self: center; min-height: 0; max-height: 100%; }
+.slide .content.dv-chart { grid-template-rows: minmax(0, 1fr) auto; }
 .derive { display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: 36px; padding: 16px 28px; border-radius: var(--radius); background: var(--muted); border-left: 6px solid var(--context); font-size: 28px; line-height: 1.3; }
 .derive-label { font: 500 24px/1.2 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted-foreground); }
 .derive-body { display: grid; grid-auto-flow: column; grid-auto-columns: max-content; column-gap: 72px; }
@@ -2030,9 +2073,59 @@ html.is-print:not(.show-all) .media-split:has(> [data-hold]), .media-split:has(>
 .derive-link { align-self: center; font-size: 24px; font-weight: 600; color: var(--primary); text-decoration: none; white-space: nowrap; }
 .derive-link .icon { margin-left: 6px; }
 
+/* The worked equation (Bastian, 2026-12-15: "Even for me as a physicist, it's not super nice to
+   read"). The rule and the numbers were two lines the reader had to map onto each other. Now
+   each number stands large with its meaning under it, as an underbrace would label it, so one
+   line is both the formula and the arithmetic:
+     <div class="eq"><span class="t"><b>10</b><i>sign-ups</i></span><span class="op">÷</span>
+       <span class="t"><b>10%</b><i>your line</i></span><span class="op">=</span>
+       <span class="t res"><b>100</b><i>visitors</i></span></div>
+   A step that carries on from the last result opens with .op.then (an arrow). At most two .eq
+   in a short form. data-calc goes on the <b>. */
+.derive:has(.eq) { padding: 16px 28px 14px; align-items: center; }
+.derive:has(.eq) .derive-body { grid-auto-flow: row; grid-auto-columns: auto; row-gap: 14px; column-gap: 56px; }
+.derive:has(.eq) .derive-body:has(> .eq + .eq.beside) { grid-auto-flow: column; }
+.eq { display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: 14px; row-gap: 8px; }
+.eq .t { display: inline-grid; justify-items: center; text-align: center; min-width: 0; }
+.eq .t > b, .eq .op { font: 700 36px/1.15 var(--font-sans); color: var(--foreground); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.eq .t > i { font-style: normal; font-size: 24px; line-height: 1.15; color: var(--muted-foreground); max-width: 220px; padding-top: 6px; margin-top: 4px; border-top: 2px solid var(--border); }
+.eq .t.res > b { color: var(--primary); font-weight: 800; }
+.eq .t.res > i { color: var(--primary); border-top-color: var(--primary); font-weight: 600; }
+.eq .op { color: var(--muted-foreground); font-weight: 500; padding: 0 2px; }
+.eq .op.then { color: var(--muted-foreground); }
+.eq .op.then::before { content: ""; display: inline-block; width: 34px; height: 3px; background: currentColor; vertical-align: middle; margin-right: 6px; position: relative; top: -2px; }
+.eq .op.then::after { content: ""; display: inline-block; border: 9px solid transparent; border-left: 13px solid currentColor; vertical-align: middle; position: relative; top: -2px; margin-right: 4px; }
+.eq sup { font-size: max(24px, 0.6em); line-height: 0; position: relative; top: -0.7em; margin-left: 0.04em; vertical-align: baseline; }
+.eq .t > i sup { top: -0.32em; } /* a label's exponent stays 24 px and rises only a third, clear of the number above (M01 #101, 2026-12-15) */
+.eq .t > b sup { font-weight: 700; }
+/* A narrow box (a side card, a column) keeps the same form, smaller: the body is a size
+   container, so the strip adapts to the room it gets without a class. */
+.derive:has(.eq) .derive-body { container-type: inline-size; min-width: 0; }
+@container (max-width: 720px) {
+  .eq { column-gap: 8px; row-gap: 6px; }
+  .eq .t > b, .eq .op { font-size: 28px; }
+  .eq .op { padding: 0; }
+  .eq .t > i { max-width: 150px; padding-top: 4px; }
+  .eq .op.then::before { width: 18px; }
+}
+/* The same form inside the full proof, for "With numbers". */
+.dv-steps .eq .t > b, .dv-steps .eq .op { font-size: 32px; }
+.dv-steps .eq .t > i { font-size: 24px; }
+
 /* The full form: one slide per claim in "Appendix: the maths", two when it does not fit at 24 px. */
 [data-archetype="derivation"] .head .title { font-size: 56px; }
 [data-archetype="derivation"] > .content { margin-top: 36px; display: grid; grid-template-columns: 470px 1fr; column-gap: 56px; align-items: start; }
+/* Back from the appendix (deck.js "Back from the appendix", Bastian 2026-12-15): every slide
+   that links to the derivation, the one you came from lit, and the deck you jumped from. */
+[data-archetype="derivation"] > .head { position: relative; }
+.dv-back { position: absolute; top: -6px; right: 0; display: flex; align-items: center; gap: 10px; max-width: 56%; font-size: 24px; line-height: 1; } /* clear of the label "Appendix · the maths · 1 of 2"; two or more pills show numbers only, the name in the tooltip (2026-12-15) */
+.dv-back.is-empty { display: none; }
+.dv-back-lead { display: inline-flex; align-items: center; gap: 8px; color: var(--muted-foreground); font-weight: 600; white-space: nowrap; }
+.dv-back-link { display: inline-flex; align-items: center; gap: 10px; flex: none; padding: 6px 16px; border-radius: 999px; border: 2px solid var(--primary); background: var(--background); color: var(--primary); font: 600 24px/1.2 var(--font-sans); text-decoration: none; white-space: nowrap; cursor: pointer; }
+.dv-back-link b { font-weight: 800; font-variant-numeric: tabular-nums; }
+.dv-back-name { white-space: nowrap; } /* deck.js shortens the title at a word, so nothing is clipped */
+.dv-back-link.is-from, .dv-back-link:hover, .dv-back-link:focus-visible { background: var(--primary); color: var(--primary-foreground); outline: none; }
+.dv-back-x { border-style: dashed; }
 .dv-h { font: 500 24px/1.2 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--primary); margin: 0 0 12px; }
 .dv-side { display: grid; gap: 36px; align-content: start; }
 .dv-given dl { display: grid; grid-template-columns: auto 1fr; gap: 10px 20px; font-size: 26px; line-height: 1.3; }
@@ -2137,7 +2230,7 @@ html.is-print:not(.show-all) .media-split:has(> [data-hold]) { grid-template-col
 <p class="sub">Every test ends in one of two moves, and both are progress</p>
 </div>
 <div class="content diagram"><div class="anchor" data-anchor="pivot-fork" data-active=""></div></div>
-<footer class="prov" data-kind="Framework">Pivot or persevere after Ries, E. (2011), The Lean Startup. Pivot types as in <a href="https://github.com/BaNburger/AmbitiousEntrepreneurship/blob/main/frameworks/03_Build_Measure_Learn.md#go-pivot-or-kill">Build, Measure, Learn (Framework 03)</a>.</footer>
+<footer class="prov" data-kind="Framework">Pivot or persevere after <a class="cite" href="https://www.penguinrandomhouse.com/books/210088/the-lean-startup-by-eric-ries/">Ries, E. (2011), The Lean Startup</a>. Pivot types as in <a href="https://github.com/BaNburger/AmbitiousEntrepreneurship/blob/main/frameworks/03_Build_Measure_Learn.md#go-pivot-or-kill">Build, Measure, Learn (Framework 03)</a>.</footer>
 </section>
 
 <section class="slide" data-shared="three-questions" data-archetype="claim" data-gist="Accountability">
@@ -2220,7 +2313,7 @@ html.is-print:not(.show-all) .media-split:has(> [data-hold]) { grid-template-col
 <span class="label">Your presentations · make it credible</span>
 <h2 class="title">Show us where you're at in <span class="mark">3 minutes</span> or less!</h2>
 </div>
-<div class="timer" data-timer="3"></div>
+<div class="timer" data-timer="3" data-full></div>
 <div class="content">
 <div class="credible">
 <div class="card ev"><img class="ev-bg" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAcFBQYFBAcGBgYIBwcICxILCwoKCxYPEA0SGhYbGhkWGRgcICgiHB4mHhgZIzAkJiorLS4tGyIyNTEsNSgsLSz/2wBDAQcICAsJCxULCxUsHRkdLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCz/wAARCAKkA4QDASIAAhEBAxEB/8QAGwAAAwEBAQEBAAAAAAAAAAAAAAECAwQFBgf/xAA3EAACAgEDBAEDAwQBAgUFAAAAAQIRIQMxQQQSUWETcYGRBSIyFEJSobFT8BUjQ9HhM2KCwfH/xAAUAQEAAAAAAAAAAAAAAAAAAAAA/8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAwDAQACEQMRAD8A/YhoRSAsGCGwJjuej06/Yjz47nodNmIHWtiZrBSWBS2AxaJksFsloDCSyOG4TWQhuB0R2CWwR2FPYDCfJzz3OifJhNZAqCwWkTBYNEgMNVYMTo1Vg52AErcolbgdvTK0dkVg5Ol/gdsQBrBk9M6awTSA5ZQowmqOyaVHLqoDDktEItAWhiRTQENmbNJJUZyAh7jW4nuNbgaItERNEBcNzogc8Nzp0wNVsDBIqgIEaUKgIApokDORhI2mZTAyAAAaKQkUkAmZyNXsZSAzaLgqJZUQNoGy2MYGqeAJkYTN2YTAlLJpEhbmkQNImqMomi3A0SwMSLAmgZQmBLJaKJYE1kTTGHAGbsymbMxmBnWRMpPIpNUBkzORpJmb3ASNIGZomBqmgbVEJg2BMiUVJiQCKQhoBoTKJYDgsm8FgxgsnRFYApIllksDNklMXIAlktEpFpADBIGshQBQmsFkyoDKilEaWS4oBKGNjOcDqUcGc0qA4dSNGLWTq1VRzMBBQAAgGACAYAIBgAikIaAtDoEOgEtzv6XY4F/I7ulA7VsKawNbCksAZtESRbJkBhNZCG49TcUNwN47BLYcdgksAc0zCe50TRhMCtPY1SwZ6exqBjqrBzs6dVftOZgISGLkDt6Z4O2JwdM8HdADXglopbEtgZzWDk1Tpmzn1AOdGiM/7jSIFpDYIbSAzZnI1lsZSAh7jQnuNAaRLRES0wNIbnTpnNDc6YcAboZKY7AYgsmwBktDBgZSMZ7G0zGYGfIh8gwHEsiJaAbWDGaybcGMwM+TSKI5LigNYI04IgacAZsxmbOjKayBK3NEZx3NUgLiaLczijSKyBohggsBsTE2KwG2SwbsTAEkDSFbTBsCJGckaMymBNCew0KTAxkjKW5rJmb3ASVlpBFFqKAnYTZbiQ0BLGhDABoSGgKJZRL3AuCybxMYG8QL4IkWSwM2SWyayA0jRIhItLABWQSGlkpICe0mSNlEmaAxSyXFBWRpAaLYiexaWCJ7AcuqcjOvW5ORgIAAAAAAAAAAAAABbgNbgaRRXAo7FVgCf7jt6U4v7js6XcDvWwPYUdhvYDJksp7ksDCYae45hDcDaOw2sBEprAHNNbnPNZOma3OfUArS2NUsGWlsbJAZaq/azkZ16y/azlYEsXI2AHV0p3wODpjti8AaGbks5Kbwc05ZeQHOWTGbwNtmU22BK/kaRM0aRA04BghAQyGXIgCHuNAwQFplozSNEgLhudemcsFk6tNYA1RT2JWxTAlZGFABIMoTAxmYzN5mM0BlyDGkDAUDRMhFICuDGZqZTAhbmsUqM+TSIGqG3SITG26ATZDG2SwBLJrFGaRtFAXFFpCii0gBAxslgJoVA3kACh0NIdAQkDWDRIloDGSMZnRJGEwM7pkzeChSAxkRyXIjkDSCNUsGcDVMCZJUZSNZPBlICBiHwAIYIAKJY+BMDTTRvEx00bxArgll8EMCGLkpkrcCkjRLBCLWwAlk0SM1uaoCkiJo0RMwMWsjSBrI4oCkRM0rBnNYYHJrcnIzr1uTlYEgUAElAAEgUAEgUACYIGhoDWOxXBEdjQCOTr6V/uOR7nV0/wDJAd8dhvYUdhvYDFvImxvcTAymKG5UkTHcDoiimsCgU1gDDUW5yzR16i3OXUQD0zZIx0TZbAZ6v8GcbO3VX7WcT3AlgDADp6Xc7Y7HD0v8jujsBT2Oaa/ezq4MJL9zAxaZnJHRSMZoDJGkTNfyNIgaITGhMCGQy2Q2BLBAwQGiNEjNM0iBrBZOmCwc8NzphsBaGwQMBMEAIAoTKEwMpmEkbzMZAQkJoaCWwEoaEhoCjGe5sZTAmP8AI2grMVudGmgKUROJsog4gcrTRNG8ombQCibQMksm0ANY7FImOxSAGJoqhNAQ1kKLaFQCKQJDAaWCWik8EsDKZzz3OiZzTeQETJBfoUmBlMz5NJma3A0gaKqM4miAJIyabNWiWgMqaAtoTQCRRKKACeSieQNtM2jsYwNlsBRLZTJYEMQ2CAtFLYlFrYARqjNbmiAtETLJmBk9ykhVkpICuDLUNmsGWpswOLW5OVnTrcnMwAAAAAAAAAAAAAAYIGCA0jsaERLSAlnR038kc73Ojp/5ID0I7Dewo7DewGD3Ywe4AZTQoblTJhuB0QLZEC2BjqcnLqnXM5NUBaRujDSZungCNT+LOKW52an8WcjAhgAAdHTfyO+JwdN/M74gU9jGT/czYxn/ACAhtmEzdsw1AMluaxMluaxAsUnQxSWAM22SxtEsAYIRSAaNYNkJGsUBrDc6YbHLA6Y7AaJjYkNoBAAAMTFYnICZmEjScjJuwJQMEDAlFIlFgPgxlubcGM9wEtzp0lsc8VbOnTQG6Q2gSG1gDKaMpI3kjOSAySNIkcmkQNFsUiUUgKQUCGAqE0UJgIVjJApEtlIiQGc2c03k6Z7HLPcATJkxEtgTIzW5TZK3A1gWRBWaJAOrRLiWkJ4AzaollyM5AJFEoAKJW4AtwN4I2Wxlp7GyAGSy2QwIYIGNAUjTghF8AC3NUZRNUBaM5GiIkBHJSEUgKexjqbM2exjqbMDh1jmOjX5OcAAAAAAAAAAAAAAGCBgtwNYmiM4GiAlrJvoP9yMZGmh/JAejDYpkw2KYGMt2ATWQAiZEdy5kLcDohwUTAtgY6iOXUOrURzanIEae5stjGG5stgJnszkZ1z2ZyS3YEMBiA36X+Z6Mdjzul/mejHYCjGa/czbgx1P5AZtGOojd2Y6gGC3NoGP9xtAC0hNYKQMDFoho1kjNgQUhMEwNUaIyTNEwNYPJ0QOWDydMANkNoEDACW6KZEgJcqM3qULUdI5J6jtgbynZF2Y97ZcWBohslMGwBFkIpMCm8GMtzRvBjN5AuG51aaOXSyzs01gDVIb2BIHsBmzORpJmTYE8lojk0QFopEotANDAQBYmMlgMVDBAOsEtFkSAw1Dl1Hk6tTY5NRZAjuolsGn4JYCbJjlgxwA2gqLQoLBaQDEyqEwM2ZyNJIzluBKQAgYAC3AI7gdGnsbIy0+DeKAGiGaNEMDN7ghMaA0RXBKK4AcTRGcTRMC7Ik8lLYzbyAFRJRcUA2YahuzHU2YHBr8nOdGvyc4AAAAAAAAAAAAAAMENiQGsDRGcTVATI00d0ZtF6O6A9OGyKexMNkW9gMJ7k8F6iySBEtiVuVJYJ/uA3gWyIFsDLUObUOjUZz6gGcNzZbGOnuboCZ7M5Jbs7J/xOOW7AhiBgBv03/1D0Inn9M/3noReAL4Mp/yNLM5/yAhmOotzdmOryBzf3G0DH+42gBogbBbAwM5MzZciGBLBAwQFotEotAXDc69Pg5ILJ16ewGyBghgJkSLZnIDDV5OLU3Z2auzOPU3AhMuLIYJ0BupYE5GakDkBrFl2YweC0wKbwYyf7jRvBhJ/uA6dLLO3TWDi0ODu09gNRN4KREgM5MykazMmAluaIzRcQNVsUiUNAVwAcByAgAAAaEFgURIq8ESYGOoc81bOiZi9wMnHBnJUdHBlNZAwaCA5BEDeCwWjODwaJsBtEtsqxNryBDZlLc1k8GUnkCUDAGAMI7i4HDcDq09kbRMdPg3jsBTRm0aGcgMmCBggNEMmLKAqOxSJjsWgHwS3krgmsgNFpEItADMdTZm72OfV2A4NbkxNtfkxAQDABAMQAAAAAAANghsALgapYMtM2QEvYrS3FIeluB6Wn/FGj2M9J/tRpwBjqLJNF6hIEyWCFuaPYzSyBtAtkQNOAMZnNqHXNHLqIDLT3N0YQwzZMBS2OOe7OyRyyWWBkwLaF2gXoYkj0IbHBor953w2Aszk8mlmc6UgJsx1XZo2jHUYGP8AcbQMeTaAGiB7DjsDAykjNmstjNgQwQMEBoi0Qi0Bpp7nTA5tPc6tPZAbR2GKOwwFwRPYtmc9gObVe5yT/kzs1eTiluwJYkNiQDQMEDAqBoZw2NACWxi/5G8jF/yA6NDg7tPY4dDdHfpgaomRS2JlsBlMzZpIzYErcuJC3NEBohoSKQDDkYgBiGIAFYMlsCuCZMLwTIDOTMnuaSMmA21RlNotvBlN7gZSYoikOIG8XgtMzisFWA26JcxNkNoCrslrIJ2LkBkPcsh7gJlaZDL0wOqHBvHYxgbx2AZnI0M5AZcgg5BAXEZKKA0jsUiY7FoAexJb2IApFIlFIBvY59XY3Zz6uwHBrGRpq7szAAAAAAAAAAAAAAKe4hsQFwNkYwNkApBpbgw0/wCQHpaT/ajXgx0f4o14Aie5BcyEAnsRyaMz5A1gacGcDS8AZzObUOmbwc2oBksMtPBmykwKbwZNZNHkloDNoTRo0S0AaOJnbHY4tLEzri8AaGGq/wBxo5YOfVf7wBy9mU3bG2jNuwBGsDFbm0ANVsDBbA9gIkZsuRmwJYIGCAuJoiIloDTT3OqBzaZ1QA1WwxJYG0AmzORo0RJAcuqcct2dmqcct2BLEgYIBoGCBgVDY1RnA0QBIxf8jd7GD/kB06HB3Q2OHQ4O/TA0JkUTLYDKRmy5EMCVuaRIRpFAWikJFIBgAABJQgJZJTJACWUyWBnPYyayaT2M28gDWDGao1bdGUwOeQ4BIcANorBTqiY1RTSAymZvc0mZPcCkNCQICiGVeCXuBLNNMzZrp7gdMDaOxjHY1iwKbM3sVJkNgRyCAEBaHyCHyBcdi0hR2LSATWCOTRrBHIDRSJRaAUtjm1djplsc2tyBwa25maau5mAAAAAAAAAAAAMAHIQ2IC4GqMomqeAE9h6f8gYaf8gPR0f4o24OfRf7TdbARIlFSJQCawZvc1exm9wNIF8EQL4Azmc0zqmsHLMDIpCe40AAwBgSyWUyWAaf8zqTwcsHUjdPAGjeDm1n+42bwc+rmQGbExsTAFubaZgtzfTA1QMFsDYESMmaSZmwJYIGCA0iWiImiA0gdUEcsDrgBqgoaGBLRnPY2ZlMDk1jjluzs1tmcb3AliQ2JAMGAMC4bFpmcWWmBTeDH+40bwZP+QHXocHdpnFocHbp7AaESLIkBlIhmkjNgJGkTNGkQNEUiUUgGAAACGICWSUxcgJollszYGc2Z3kvUZi3TApvBjNluWDKTAzkwixSEnQG6eCm8GKkyu4AkzNlN2SA1sNCQ0ACGIBM00zNmukB0w2NEZw2NEAmyGUyGAhpCRSApDrIIaA0iaJERLQA9iOTR7Gb3AaRSRKZaeAJkcutszpmzl1nhgcOruQVqfyJAAAAAYAAAAAAAADYipIkC4mqRlE3isAS1gIYkW1ghYkB3aLwjdHNovCOlbAKSsVFMm0AmsGUtzRvBk3kDSBqtjGDNU8AKawc2ojpk8HPqbAc73GhPcEAwYAwJZLKZLAlOmbJmLwNSA1csGUnbH3EvIEsllMlgC3NobGC3N4Aapg3gSYPYDOTIZTIYAwQmNAaRLRnE0QGsDrgcenudkANkMSGAMymasymBya2zOOW7OzWe5xy3YEsSGyUBQMEJsBplJmSeS0wKbwStwbJ/uA7dDZHdp7HDobI7tPYDQiRZMgMpEMuRDASLiQjSKAtFISGgGAAAmIbEAmLkbBLICZEjRozmBhqPDOdvJtq7M5mm2A3KjNyG0+SJAS2AAA02O2JRbK7AEIppolgUhokqCtgUJo0SwJxsDJrJrpESVMvTQHRHYsiOxYCZDLZmwBFojk0QFJYDkFsC3A1iWiIloAexk2aS2MJugLUilLBzOdMa1cbgbTlg5dWW5U9TG5z6k7Ax1HkkJO2IBgAAMBAAwEMAAAAuRBpIzAuJ0QWDmgdEALawZN0zRmM9wOrRng6VLB52nOmdMNRPkDpsmzP5LJc8AVKdIyc7ZM54M1K2B2abs2RzaWx0R2Acjn1DaV0YagGD3BBISYFWJgIBNiYMGBJI2ICkNoEiqAhoho1aM2gIW5tBmXJpADVDawKJVAZSRDRs0ZSWQIY0JjW4GkEapEwWDVIBwWTpgYRWTeAGyKJTKsCWRPZlt4M5vAHJr7HIzq1uTllyBDCKsfJUUAKIpRNUhSWAOdqikrG1THFALtBKpGtC7cgdHT8HbDg4tFUdumBoSyrwRJgRIzZTZLYAXFmVlxYGqZZmmWgGAAAmIoQCBIKGkAmjKZtLYymBy6iszUUbTIAycUZTjR0tGM1uBzvDHFWwluaaSA0hA0WmVCJsoKgOWUPRjOFM7Zxo59Rbgc5ppGcsMvSdMDdIATQAZzWSoYFN5HADaJRK2KATI5KZLAEaIzRogKWwLcOAQGiLTMykASeDDUZrN4OabAxm3Yu5hLcQCcmZybLZDAhgDAAAAAAAACxisAGAgA1kQXIgCoHRBYOeB0wAt7GE1k2bwYzAhbmsDJbmsHQG8VgbWCYsG8AZzMluaTZknkDt0Xg6E8HLovB0x2AJPBzzZ0SWDnmgMJMSHMlMCxMAATExsTAhiQ2JAaRLSwRFlpgJozkaNmcmBk9zSDM3uXEDeGxZnFlAJmUtzSTMm8gSxxEwQHTB4NEzCDNUwNYvJtBnPB2zeLA2THZmmDYFNmc2OyJvAGGq7TOVnRqO0zmbAXJcGZtji6YHQlgUtiVLApSAie5UCG7HB0wN0grJKlgO62B0aR1Q2OTSdnXDYC7wTJlVgmSAzbM2aNENASXESRcUBSNESkUkAwAAE2AMQANACAGYzZszGYHPN5ITQ9VmNgatpIwnKxybM5MCHua6TyjEvTdMDt02bpqjlhPBqpYAqbwc+ozSUsHPqSAxmODol7ji6A2TKvBkmPuAcnbLgZOVs1gwNkUTFjATJZTJbAEaIzTLTAvgELgE8gaJFJEplpgZ6hzzR0z2ObU5AwayJobeRNgSzNmjIYGbGFBQAAUFAABQUAAFBQBYBQAaSFWS2iaAaNoPBkkaLAGjeDGbstshgQaRdEFLAGqkNyszTCwCTM7yU2TyB1aDwdcXg4dKVHVGeANW8GGpsW54MNSYGU3klCk7YICwBAAmJjYmBDZNjYmgLTKUjNDsCmyGwbJYCvJUSUslxQGiZTZKGwE2ZstkNASwRTQkgLizVMyRaA2g8nTE5YPJ1QYGiQnGykwYEtUjOaNWzKbA5dXCZzNnRqvc52gIsEOgoCkwbFQNAS3kaYUNIClLAJ5FQIDr0XsdkHg4NFnZCQHQngTolSwJsBSM2ypMyk8gWmaRZhFlxYGyZVmakHcBpYWR3DsCmxWS2LuAuxpmfcNSApsxmy3IxmwMNVmDZrqOzEBNkMpktASOI6GkBcZNGi1HRiigKc2zNuyiaAloSLoKAQWOhUAryawdGdFRdAdEWV3GKZXcBbZDYmyWwLUi0zFMpMDbuwJSpkWJvIHQplqRyqRopgaTlg55scpWZSbYEt5AAAlkNFtBQGdDougoCKCiqCgJoVF0FAQBdBQEAXQAW0KihUAJFJCQ0AUJouhMCASKoKAQDoKAlomjRoVAOLo2jOkYpFpAW52ZylZTRLQGb3KQUCQFIAABMTRTJoCWhUXQUBFBRdBQEUKjShUBCRSQ0hpANIbQDaAholo0aE0BFBRVBQAkUkJIpICoOmbwZgi4ugOpSH3GCkDkwNXIynITkzOTbAzm7MmjVohoCKCi6CgJoKKoKAih0VQUBNBRVDoBwwzohLBjFFxA6FP2DmZJ4BgU5GbeRMTAaZakZopAa9w+8yQwNO8fcZgBo5C7iAAvuGpGYAXKRnNgyWBjPJDRq0S0Bm0Ki6CgIoaRVAkBKRVFJBQE0Ki2hNARQUUFATQUVQ6AigSLoaQEpMdMpIKAigouhASkUkNIpICaYUXQUBFDyUkOgIaIo1ZDQEUKi2hUBFAU0JoCaCh0ACoKGACoRQATQUUAE0A6ACxAADQ0JDQDExiAQ0gGAJDoaACWhUUxANItIlFIAawS0WQBLEMOQAAAAEMQCAAAaGJDAQimSwAaECAoYhgDJZTJYCAAApFIlDQFIpEFgUFgAASyiWBmyWUyWAhoQAMABgIEAICgBABSNEZo0QFCYxMBMQMAAEAICkUiUUgAAAAAAAAAAEyWUyWBDJaKYmBLQmimJgSNCGgKQAhgDRLKZLAQUAAMAAAGhDQDSAAABDAAKRJSAYAAAMQwEQ0WS0BNCKCgJaJZTQmBLEUIBAMQAAAAAAAAAADAdBQAgQ0h0AgGAAkNIRSAAAABioYABSEhgDJKEwIaApoVAICqCgJEVQUBAFBQCAdAAhFBQE0CKoKAEMSQwEJlMQEgVQUAkMEhgMpEopMCkMlMdgMhjsTYEMllsloCQKoKAQiqCgJAdBQAMKBICkaIzKTAsBWDYCYA2KwGCFY0wKGiUx2BQCsLAYCsLAYE2FgNkspslsCWSUyQEJooQE0CKoKAQxpAAmJlUJoCQGAAA6CgENBQ0AAAAAAAAUiSkAwAABFEhYAJjbFYEgAAJollsloCWIpoVAIVFUFASBVBQEgVQqAQDoAKoBDAaQBYAMQAAAFiAtMCUwAoBWFgMdkjsB2ILCwAAsAAAABDoQ7AKEOxAFAVGDk6Ss3h0cnl4A5qBJvZHoR6OKWUaLQguEB5q05Phh8U/DPU7IrgHFeAPL+OS4YnFrdM9Nxi+CXpxfCA85pio9B6MXwS+ni+AOGgo65dKuDN9K1swMAs1fTyRD0pLgCbHYODW6ZNMCrHZAAVYEjAAALAACwsB0IdhYCCgwFoAoBWFoCkNMix2BdhZFhYFWFk2FgVY7IsLAux2Z2FgaWOzMANLCzMLAuwsgALsTZIANiAAAAAAHQkwAdCHYWAh0FiAAAAAAAAAAAAAAAAAAKJACwJsLAoVisQFNkgAAAgAbEAAFCGACChgAqChgAqFRQgCgAAJAAAdhYgAdhYqY6fgAAahJ7Jj+Of+LAkdlfFP8AxYfDPwwJsCvh1PA/hn/iBNhY3pTXDE4tbpgFhYgAYBYWAAFhYAAhWBRvodM9R21SDptB6kk2sHpxgoKkgM9PQjprY0wtgbsjkBtsLAGgJbGwEAqE0WyQE0LKKE6ALYX6EHIBSfA1BPgVjTAl6SfBD0E+DVMGr2AwfTRfBL6VPY6LaC2BxvpWtmQ9Ca4O+0DpgebKE1vFku1umem4pkPRi+EB5rYdx3vpovgh9HF8AcXeLvOt9EuCX0Ptgc3eLvN30TWzJfRyAy7w7zT+kmH9HMDPvDvNF0c2UuhmBl3B3Gr6KaRnPQnDdALuDuMwA07g7zMYGikPuMhgadw+4gAL7g7iAAvuDuIAC+4XeRYgNO8XeQxMDTvDvMmIDb5A+QwbC2B0fIHyezmyFsDp+QfyHNbC2B096H8iOXuYdzA6vkQu9HP3sfewOjvQ+5HN3sa1GB02gtHOpspTA2tDsw7x94GoGff7F3gagZ9/samBYE94d4FALuDuQDEFoLQAAYDAAAAAAAAAAAAIdAAgGAFLptR8Uax6NvdnamlsgcgOZdGuU2aR6WCeUjeLvANWsAZLp4LhDWjBcIpthxYAoQXA+2JI+AH2x8DqK4JDgCv2+BUvArCwBxT4JenF8IpOwbyBlLQi1sYy6VcYOqx2gPOnozjsrMXJp08HqtJ8HPq9MprYDgcxOZWt08oNtW0YAaPUNNCL1tVJbcnOen+m6NR7mssD0NKC04JJFN2JvgQAFAF4AKCxAACGFWAndCKFQEtNA1gqkDQEAXQu0CRMuhUBNhkpxyJxALTE1QU1kE2Ah0NpPYWVuAUFisLAaYWFhyA7HfogaAqkHahAmA+1eA7UJMdgCS8FJLwTYwKpPgmekpLYaY0wPM6npHFtxRxtNOmqPecVJZObV6SM03WQPJA6Z9HNSpbCfSTSugMAHKLg6apiAY7JGBQElAAEgACAABiYxAJiYxMAAAAQAAAAAAAAAAAAAhgAAhoSGAxiABisAALHkQAVbDuZIAV3MO9kgBXeHyECA0+QfeZABt8gfIYWFgdCmNTRy2/I+5gdXch9yOXvY/kYHSmh4OVahS1QOjAGHy+wA9mx3wK0HIDtotO0Z22NNpgOSp2TeDRruRm1VgF5yNvAqtDALoBJjbAVDpisd8gCWAoVhYDoTQK7BugEOxiwBE4qSpo4eo6WrcUeg0qJcU1TA8ZJ91NU7Pc6SPbor6HFq9KnJSSymd+kq0kgLbsBPDC7AoRD1YKVNpMr5I+UBSQhppq07EA6FyPIKluALPAYW4N+BewBvAn7Gla3BtX7AnPAO2x236E7oAp8iad7jp3lipAGfIZ8h2oTS8gGfIh4odJ8tAK64Hae6Cgab5QCcb2JryXTTwFJrKAzApxr6Cq9gEMLYWAANMLoAsExiAdjsVIKAdgmKmOmBSkNNMimCtAU4p8D7U1VCUikwOLqumU1aVM4J6E47o9xpPcynpJp4A8UR19T0rTbijkdp01TAB2KwAdiAAAAEACYxAIAYAAAIAAAAAAAAAAAAAABiGADEADGIAGAgABiABgKwsBiAAEwBgACGIAEMQAAAAAAAAAAAAAB79oE7JKuwGsMTC0FgUnwElaItmidxAhOgu2ElTvgFmwB1wHvwDWwIBDp0h2FsBNNh2sG2MBcglhg3kVMBpBQXQNXlAKhO7KRLYDXsuEksGeaADfdEyTUXQoz4ZphoDw+qbWu3bsx753mT/J29Top9RNNHNHRb1Kk6Sy36A36XqHB05OveUekteDS/evyeTq9alpPQ0IKEOW1lnKpNO7YH0aaatOx35PH6XqnptW21yvB6sJqcE07sCk7G2wTVexK92AeAxWQvytx03sAnSeAw+Qd8hs81QA/qLNWnuFcjw90BOOUKi7dYr6Ct1/+0AmrVktNrYq23iwTd706Ain4GVnZNk5sAdphb4Y7d7fkV5Aam1vlA0mrW4Y8CeNlQA1TygeClK1TQOHKAih5DbdBu9gBWMVgmAWDeRhgAv2F+wq+Aq+KAoWRVQ7YBY7oSbDIFKRSaZnkadAU4prKs5tbo4amapm6kyk7A8rU6GcMrKOeUHF000e81aM9TQhqKmkB4YHfrfp9W4P7HFPTnB1KLQE2IBAAhiAAAAAQxAAAAAACAYCABgIAGMQAMAAAsYgAYhiAYCABgIAAAAAAAABAAAIAAAAAAAAAAAAAAAPeoaSTYYryF5wgDDd+QX0BS9UmF2gHTW1DTadtolZavKBJ/gDR00ZtNWmVF0qf2HJWgItfcOQwv+Cqu8AQP6IB+M0AkF0mVV4tZB0vtgBJLlhjYMJ00wtboAaWHQY8Be+BN+KAMeGFJhboL5AKXkXa+GFt545C27wAna4LhOiU79CeQDX0e9qcd6pnD1mk4aMEnfdba5PQjNxdPY5eqzrNrasAeTQ0q3OjU0VdoyapgTsbdP1M9GSpuvBjQAe5oa8NeNrDW6Nm6PB0dV6U008nsdP1C1oNqrSygNm6fpiTrA28K968hsspZQAGObBZVU75GlfCyqAT8LYW7WFsOkqT38ILfpeUs/lgJxpO6S9sKVcv/QVTXvndhu1avi/ABSabXCw9xc3i+GkG3K8WDSTysMA7m3uwTeHba+oV5vyCp8K2Ad3pA5Nq0sWJqsqq32FVbPb2BSmnuqBNO8EtK8Zt0DxWN/IFXF8f6BNcMlNPKVVvkMXtn0wNHUsWrIcWvp5QqT2vHopTpZyn6AWKCl7HVtOLwiW3y2mA6VbtfUKXnIdz82NybewEpDpheLpX9AbXgAVrhgO1yn9mCavd/cBANtN4dA990Ar9jthvur+gV6aAEwsEl7+4bcpgNSopNMir2oOANCZ6UNRNNJ2JNlJ2B52v+nNW9LPo4ZwlB1JNP2fQGeroQ1VU0mB4Ijv1v02abem014Zxz0Z6bqcWgIAAABAAAACAAAAAAAAAAAYCQwBDEMAAAAAAAAAAAAAAAAAAAEAAAgAAAAAAAAAAAAAAAAA991e4KveBYuqpcoVL/wBgKtVtgLa4RLePuGdgKt7Bl1kEn4srNZpAJJp+C07RFLGc8jTSeLAU1TtchF7FtWmuGZNNYeQKeXapiy8NrAY3be1glm3dAHK4DLTxb2BO4rILZ1wAXwnhhsns0wvzx/sFl02lYBVsKaxyGU0uQbvnNAGNllMG62S9hxfPDBVX0AG0uAbXjNA6sTTf14AMcqvYmkm0PArdLngAfp2Y60bV8pGzaumlklpNY/DA4nuvBjOF5OrV0nFNpWt2vBi0gOZqiWjeUb2MmqAg10daWlNNMzaEB7fT9VDWiknUvwbp1xfqjwNPUcGmnR6vSdWtWoTefruB1pW8LFYxsFpxw2le+9r0Ya3W6OhJQm5O6eFd+2bXGSUoyTi1aaf/AO+NgGmqqnT3adv/AOQVqk1tjIZSTfGNkO01dtNNK3yAqxVfXH/INNbr6NA73bf3eQxtbV7UAN22/sJO6T2Q0leM4rI2ksMCKvNqwpvNWXeMKmxU3nICp4xT5yKr3a+zLcG+fuJwSWX9QJpeUFKqTr7DqC5Qr0077lf1AKXlCqnloblp8yF36XkBNPhqvqOn5Vi79L/IO/Sf91ANKS2TKruVNEd0H/faHcc1NZAbg1s7TJX0yUmrxJNeLG0pc0/KAhpt20kGaqylFrZofY6wwJ3V1jyxellD7ZpbWDTSWMgJZVXVBa8IbtKqePQVSzsAVSBbbg2ry8Al5AO5+Rptb/8AAvHkG/LoB/gE1s0CdbNAvKbAL9DvGwvuNVe7AadApeRfZ/gf2dAVa8kuMZKmk17F9mO87MDCfQaGpf7O1+Ucmp+lyVvTmn6eD0r9MdoDwtXpNfSf7oNrysoxap0z6TBnPR0tT+cIv6oD58R6+p+l6M23CUoPwso5p/pWqr7JwmvwwOEC9TSnpT7ZxcX4ZAAAAAAAAMBAAwAAGAAAAAAAAAAAAAAAAIAAAEMQAAAAAAAAAAAAABIAAH0Lq7bzvgE1dU6E3bWMKseBN4TvHH0ApumsJW9wk2nh14FhXjH0GkvaXgBN08N/cLqvPtFJpqq+l8iuqwkAK2sLA6brH5F3NPPkG03ltLZu7AuGFTf0CUbWN1sRdOrrwaJ2kwM01avb8A2qeGm/9lSVO1tyiVT3dPyANcW29thi53z7VDynu8+HkBeV/vlCrOcJjttr/uwxtaT88ACzgN1l7eeAptU3VeQ32xjNACTTusBSut7uvVjSd4u+A7Unul9MAJJb4+4Vaxdf8A0lSc1nYr9t23dYAhZT2ysCrP8A8F4914pg0sOnn0BLy3yJq0miklsk/GwUr3azygM2lm8Uc2totLuir8o7Wk6prxuQ4NJ49gedVq1sTOFo6tbQbbcMPleTGrSxTWGmByyjRLR0ThZjKNAQVCbhJNOhNCA31W9dfJbckkmvRfRda+nl2Sbem/8AT8o54TcJJo6NPQXUT/ZJRvhrkD2YyTjh4eU06DN1STqsf97HndH1Eunm+n1bSTxfH/wejbav/QB9mvX/AHsOk8f6ElWP/n/+lVaqvuAs3atlqDbt4BuMF3NpHPqdQ3iOF/sDaU4aay8mM+p8KvqYtt5ZNoDR6s292S5N7tkWFgVZOQsX5AdA0L7BdLYBr7fkL/7sTYrXgCrFbvcT+4Wn5AdsfcyfuMB974dApz4f+yb+oWwNFrTX9z/I/mn5MtgzXAG39RNbuw/qJeF90Y2H2A1/qZXsvwP+pb4RjflCvIHR/UO/4ob6h+Ec9vz/ALDNc/kDf+ob4/2HzP8A7aOe297+4XXn8gdHyurt/kT6iSez/JgpJcv8A3b3f4A3/qZeF+Q/qXzS+5g1eORV5oDofUut1+Rf1Dfj8swx6HS8gbPWfNf7E9Vvbt/BmkvYY9oDT5ppbpfSgWs6zL/Zni9/9lJL/tgaLW939y1rPlo53/3kKX1+4GusodRDtnTXDW6+h5mr0etppvt7op7rP+jvWHZrGTqraA8QD0NboVqSctOSi3lprD/9jk1Ol19HM9N15WUBkAAAAAAMBDABiAAAAABiABgIAAAAAEMQAAAAAAAAAAAAAAElEgAAAH0O7bu8oG1um6BJt5T33bsO17XsAKqdqvpixLO2W+Su1Xe1AqWV/wC4Cw0q8Ak3smh2ksMGwE4tu8FU2qv/AETeN8vYFdXkCqVO3gE0m6r2TSyvO9g7TA0w15TIaadZY4OlVlNJrIGaTS2az9B2ndSTvlb/AOhYT2Vp+Cu7hql6AVY2b29f8jWGkquuXYsU+ENNp8rAE3ndZfCHb8t/6Cs/UOK8+gDDTtc8sNsVXmkH3BrakrALab3qtnwK8q7G9+UDSr2AqTvb7hW/+xgAqVrbfkGt6/0GVlWPfd54AVvd5dZTQW6VO/qFZynQ2lezQEundow1dNU5LL5o6KTW5LV7V9gOB/6MpxvY69XRablFN3uv/Y599gOeSIaOmUbMZKgMy9PUcJXwJoTg6unXkDu1nDqtKLVLWTrfdHX0eq3DsmqnHB5OlJOSUm0r38HoaKjpdQ61HOLWG8AejGKattsNTVjpLO/CJnrKEFWW9kckpOTbbtsCp6ktR22STZE9WEN3b8IC/wDYpSjFXJpI5p9TOeIKl/szWlObttt+wOiXVaUdrk/Rk+sm9oJfUqHTN72arQhHegOb+o1msUr8IO/qHy/wdX/lrZWPvXEUBzJdQ/7n+ClHqf8AL/Rs9RrdpfUh6y/zX2yBPb1C8P7B/wCet4or5U+W/omHe3w/wAJ63+C/IJ6vMF+Q7n7/AAO35f4Adz5h/sLl/i/yhBjlpfdAO5f4v/QJvw/wL9i3mvyJuC/9SvuA+7ymvsNSXl/dE9+mv70Naml/kmBVqtxp+yfl0vX5Bz0a/ml9HYFX7E37RHyaX+f+g+TS/wA3+GBVqrVMSa5SQvk0f8n+A79J/wB9fZgV3xrIdy4olT0/81+GHyw/zX3AdpcL7D714JWpD/OK+4/kh/1I/kBufpB3+hd+nzqR/Inqaf8A1F+QKclwhW+FRPfpXma/I/k0lhTQDt/9sab8kqenf80Up6Tf/wBSK+4Dvz/yCa8/6F8uksd6D5dJZ70A7Xn/AJH3eW/9kfPpL/1F+AfUaSWJ2BaWcL/n/wByu6Tq3sZf1Gk//Uof9Rp/9RV9ANlN1TX5ZpHX7FVpemzkfVaaWH3P0iV1jbxBtekB1ai6XVl3S0ouXLSa/wCDDV0tN6TWnCME/Ct/lkvrO1K4K3xeSX10qdaaz5YHE04yaapoR1amqtZfuhFNbNN2jncaAkB1kQAOxAAwFY7AAAAAAFT9gMLCm+H+B9k/8X+GBIDp+H+BU/YAAAAAAAAAAAAABIFEgAAAH0DTq6bVeRp1wvsCpJ++QT9P1QBVq+RK8De+6wFP8ADVJO2s7Bvd/wD9C3tVgmlukwClvadboKt3T/A+6lsvsFu6uwGotO1WfINLLbSv0S87lZXAAqWzbZSdoi6rFjTaawkgHJVn8kqqwzTdENUwBJ3tf1DmkJ7jy6pAC3vgKVj7XWGCg6ywEo2gS2KUK5HSoCGmne40m1lFOUVykS9aC5sAUXd7B2Pkl9RHhNkPqHWIr7ga9jTww7GYfPN8pB801yBuoNO7E4O97MPnn/kvwP5p+V+ANnB1wJxdbGXzz9fga15cpMBtNbp/cw1dC25QVPlcM3XULmI1PTnzQHmtZadprdMhwtbHoavSx1FcXUlszklcJduoqfD4YHM4tTSqzfV1bh2UkkTKXZqJpWjOb75N+QMnV4O7pdZPQcHFOXl8HJFU7o6ukg6cmsN4A6L8vIpTUU23SCTSTb2RioS1ZW8ICZas5uoKl55CHTNu2vuzZJRxFW/Ipyr+c0vQAoQhu7fofeltFL6mL14LCTbIfUSeySA6HNvd/ghy8uvqzmc5PeRPdbyB0vVinXel9MkPVj/9z+9GDmk80S5rhtgbvVS2gvvkHry4SX2OfvzdB35ugN3qzfNE/JJ7zf5Mu93dIXc/QG3c/wDJ/kLbvLZjcvIW3yBr3e2K87sztvkM+QNVLIdyvKozz7Dtb4AvupZSDuTfFEqDfBS02+ADu4xQd6T4D434D434APkwCm/NC7JeA7X4Afe/Iu9+RNEMDTv/APuD5PZmkUkBp3v0F/QI6ba2LWi3xQEd1cIO5+jaPSTlhf6Rsv06by3S9ugOPu+gd78o9BfpaeXP8ZKX6Vp1mb/AHm978oO9+Ueov03RW/cx/wDhmh4l+QPJ+R+g+R+j1X+m6DWHJfhi/wDDNLP7n+APM7/oHf8AQ9L/AMM00t7dbbZBfpum94tfdAeZ3/QO5+j0n+mwvCdL2m2P/wAN0Lqp/XAHm9wu5+T03+n6Cl/6m9XWCl+m6HlsDyu72Fvyeuv0/p/Df3H/AEPTJ/x/2B47k27vJOWe4uh0F/Z/sS6fplPt7E5JXV26A8fTg29mep02jpTgu7p4J+a3OiGnpJ1GCTXo0wnSVegIWhorbSgv/wAUV8Wn/wBOH4RVhYE/HBf2R/CH2QW0Uvsh36CwF2rwvwHavC/AX6C/QBS8L8DpeEIAAdvyxBYAFWFhYCcU90n9iHpab304P6pGliv2Bi+k0Hvow/Av6Lp/+jE3v2F+0Bguj6eO2jD8FrR0ltpQX/4o0v2KwE9ODVOEGvDSM30fTN29GF/Q1sLAxfRdM1nRivpaMJ/pejL+EpQf1tHZfsL9geVL9L1FKlqRa80wPVv2AE8itv6Idqx4zwAtt0F/YMv2V2tqwEq3bFvZXa3uPs9gQ7dWU9l5K7VVBS8AZr0VTayslUkDlFbtAT2u8MfYS9eC5sh9SrwmBulSoGk9zmfUTeySIepN7yA624rdpEvWguTl33YnQHQ+oitk2J9RJ7JIwCmwNHrTfNCeo3u2ya8sdIBXYZKJtsBirywz4D9wA3ewqYfcd+wEl6KtLglv2AFWnwJteBCAdhjwK/QWvNAO2nhtCm1qRqaTXkic3FYyRHXi3TdPwwMNbRnBPtuUfHgxjbPSTTVmWr0qn++FJ+uQM+n0Fqybk6SzS5O6MUo0lSObpbUnFqnR1NpRt8AY6iTkk3S3YpzjCNt0uEuTDU1U25O6TrBhqT72nbb9gaz6hytQXavRi3W7Ic6VIhtvdgaPUSwS5t7EABXc/IrbCh0BIFUNJvZATQ6LWnJ8FLRbAyoKOhaC5TNFoLwByqDfBS0n4Z2x0JPZGsejk96QHnrQbKWgepHo4rdtmkenhHaN/UDy49O3smzWPSSf9rPTUUtkkOgPPXQtrKSBfpubc3V4S4R3gByf0MPLE+hhTptP6nY/qIDi/oail3ptLwYT6acH/Ftc0em/oS9gPInpVwYTVSSPX1dJSvFM87VhWslQGUYORtDSysG2loObpKz0NHp46atpN+QOfS6RtJtUvZ0w6eEFtb9m2Eibd7YAaVLZITindtsG5PZJfUmTqk5Za2SArtXv8h2qqp19SbVXb24QsPy/uBdKtsL2JpVz+RJOPDf32B28OLa+oB+xLDpPwxpJrEn+Se1NZVegcVWL+zAvZb/kTTaxKn9CKbeU6+oOVSq2vVAaK0lbTfkTcrxVf7IU2228JeUUpp8oATkllX9Ac3eE8eQu9gsBudK6b+wlNNNtVXDC1tYWAKcW6tWCcG7TTbXD3CwpeF+ABKDbqm1ncT0oZdNN7ux9sfCF2xu6zVbgNwTaaclWyTpAlTbuWfYqVVWB3jkCrvyH5M+yPd3U7Kv6gU2lu6EpJ7O68MlpNpu7W3oK3ywKtex4M6zfdL8hWb739LA0x4DHgzalbqbX1Gly5NtgVatrlcBjwQoRSpN/ncdK93n2BVAR2pcve92NUlWQKvArYsD+wBYWH2F9gHYWL7BYBYWwsLYBfsAACuxDUV4Mn1C4VifUPhJAbVQNpbs5XrTa3ohzct22B2PUgt2iX1EFtbOS/QZA6H1HhES6ib2aRj9QoCnqye7Yrv2KvQ69AFhkKHQC+40kNJeB4APsKhtoLABK/ANugVgUkIKGAsCsdA0wFbYqbHlchfsBdr8gkluwr2DTAHXAqsaVA5AFCdA37JcgBslzSQnJeTNt2AOds5NWV6jaOlqk28UcbdtsDfS6qWm6eV4PR0pxnFOOG+GeZ0+i9WdLZbs75TUElW2EBpNJPu2aOeeq9Z0mlmqZbTmk28VdM5dXXg4JRjTTt0Aa2q4xem0rTwzG7iS227btlbL6gZjodFJJgTQJN8Gqgm6SbLUJd1duAMVBstaR0Q0Zt4VG0Oik3bu/YHKtLwi1pM74dIlubR0YR2SA8+Og3smbQ6ST3SR2pJbUhgc8ekit3ZrHSgtkWACSSWEMAAAAAEH2GKvYAA6JoAExiaAQmDv6gwJeTlloPU6t1skrOoWir15vw6A109NacUkiwABtJ75EAAAqzYwATTa3omkkkuCgAVc5E14V/coQEu6bSd8ZGm6ymm98jABPzklu97RYAReN3+A8XL/RVBSAltK2kmwTbWy/IOKe6GqXAE0k7SavmwS8tpe2U0nuhOKapgGyTtg5ra8/QFGtm8CSa5YCd0/3/cItvKaf1BwUt8lJJKlwAPu4oG2uE/uMAEm26p15HYAAWF+wAAv2F+wAAsL9iv2MAsLAACwsAAL9hfsCQKv2K/YWK2A7GKwsAsLFYWAAFgBy5BJ3uVQV6AVBkdewpeQCvYY9sMA5eEAV4iFP0gywAMcsBUh/RAFvyCTfI1F70OvYCUSgr2KgCgpDAAFQZCgChgDSAAFaCwFQULuS3ZnPXjFZaA0v2Js55dXFbWzN9U28IDrciXJ8HI9WbW6RPfN7tgdbb5aJbXlfk5m8fyf5IvmwOp1zJDTjWWjktbsL/IG/Uaq7OyL33OVJuVDeXk00pvTmnSa5sDphJ6emowi2nu0JvsTm2pO6oyfUzU32tJNVVGLTe7wBpr9Q5zTg2klRik3kpJbJNv0aR6fVnVQdeWgM0kgUW2dcP0+bzJ16OmHRqPFgcENBvg6YdJJ8V9TuhopbJI0UKA5YdGuWbQ6bTjxZslQwJUEtkkVVAOgEFIAAAAADA8BYgAAAAAAABDEA7EKhgJsVjE0AhMbEwJDQX7pvywH0/wDFvywNhoQ0AgAHkBWtgbrZWFJDAhtpW0UnatjoQCkm9nQknW5VZE74AW3Imm2qdIGmx58gFCavZg/qLIDSaSyKmnuAZu7Aol3xQnJqklljV8gKTaSSWWPP1GACt3sDdDABXmhgKwBtJ0xgACtBYUrsVJAUAmhdubsCgErXNk3KwGAW6WwW72QAAk21sFy8AMA42Em6ygGAm2uAbd0kAxBbvYLdbAAA21shNu1jADAL9MV+mAwJTl4ADLuBv0FDoBUx0gdC7gCvQ6YrC2wHXsWPA6fkKAVjVgkil9AASTsdhaAKAlzit2kRLX01vNfYDWkJtI531cKxbMp9Y2/2xr6gdtkuaWW0jglr6k93S9EOUnu2/uB6D1oJZmiX1WkubPPqshWAOx9XBbJsyl1U26Sr6mA3JUBUpznvJ/YlryJybeENaWrqbRf4AHXkTkkjeH6frT4a+pvD9Km92kBwOeKQOTZ6kf0uC3dm0f0/Rjw2B4qjJ7JlLRm+Ge4tDR01fal9TGfUQtx0lFvy9kB5EtKUN9/BtpdHrTVqDSfk64vQ0puc5/JP0sI0fWTnjThj2BzL9N1Hluiv6GlU9VJfQ6Euo1N20vRpDp6y22wORdDpvHdJr8G0Oh0V/Zf1OpQS4KSrgDOGhCCxBL7GiihgAu1DpLgAAAAAHYgAAAAAAAAAAAAAAAAAAAAAAABAAAJgAAAEsTGxMCW6TL0FWmjOeIs10VWmgLABoBAAAAAAAIYngAEshdjARMm+ChMCLY7ewN5qgSALbdAkxpIEAnhE2ynbJabAdsfBKT5KprICHYJ4sV2A7QWSkDbXAFPArodqiWrYDsdktpPIAVYWS2kDbq0BVhZCb3Y7AYCC87AAxA3QAALIXmgAAC87gABa8hfsAAL9iTsBgGQAAAAOe2FPyPC3dC+SEd5IB0HakZvqtJbOzOXW4/bD8gdNPhCard0cUur1Xs0voZuepLeTA75asI7yRnLrILZNnH2t5/5E0lygOl9dJ7RS+pD6zUk90jG4rklzV4A3fU6r2kQ9bUbzJmamlwHfXsCm28ttiqyHMO9gaVVKwcor2LShPW1FFLLPUh+lQpOcm2B5fc5OkrZcen1p7Qf4Pa0uj0tHaKb8s2pLZIDxV+n68t1RrH9Km/5To9QdgcEf0uC/lJs1j+n6Ef7b+p1WvJLnFLLQEx6fSjtppfYtRS2SRjPqtGG80c+p+p6a/gmwO4TnGKttI8mf6hrajqCr6ZJWh1Ou7d58sD0NTr9CFrut+Ecmr+pzla0oV7ZWj+mbPUd+kdmn0ulprEEB5fZ1XUu23T+yN9P9OlX7pUvCPSSS2SQwOaHRacOLZutOMVhJDAA2AAAAAAGIBgIYhgAAAAAAAAAAABaAAAAAAAV5AYCbwICgskTvgCroG0JJvcdIAtEtryOkJxTALQPYXb7G1gBCY6EwIn/Fm2mqgjGeyN4KooBjQhgAhiAAAAAmSbVIoLAmK7UMVg2ACodsAFQUMAFQUMnIBTFTsYAFAAAAqCwsA2E1Y7CwE0Iq0IBNW7AqgoCavgF7HQUAn6ElbyMdAKqAAAGrFTGABkWRhQCWAayOgoBJYyN0gVoKtgS1YLGw6CgC2JSbYUFAHcAqADy3OT3bJ3MnNg5t8ga0vIOSXJg23yAGr1EhPV8IzACnqN8ktt8gAAAAAAANNbpoANOn0Za2qoxV+TNI9v8ATem+LS72v3SA06XpI9Ou5pdzOnvS5QSipKmcHUdJq5cNRpeAO2WtBbyRnLq9FbzX5PG1NPVg2p2/uZ0/AHsS/UdFbOzGf6lB/wAU39jz46c5uoxbOjT/AE/Vnl4QDn1+pPCSSMXPW1XVyfpHo6X6fCGZZfs6Y6UIKkkB5MOh1Z5apezq0/02Eac22zvADKHT6cFiKNEktkMVoBgJNMdgACckgvADEFsTbAYBmwldYAdiJhd5KasAteQv2LtzuOgHYsAlQ6AnuyFjpeB0BNjbfAAAJsbAAEkOgABVQwABBQwAVBSGACpDoBAAAAAAAAhMYmAmJjYmBEstI6I7IweZo3QAAAA7EAAAh2FgFBQmxAN0ibsG7BJIB2hWFWFAFheBP6DawAWCBbjAhtoE3RTVhSAVibKFQCTCx0KgBsSdsdIGqQEyaSCDbM522awVRAoAAAJAAAABgIABPIAABYAAWFgAAAAABYAAWFoAEO0IAAQAeCA6HQEgVQUBIFUFAKgodBQEgVQUAladjbcnbY6CgN+i0Pm10msLLPeSSSS2Ryfp2h8Wl3NZeTsACGm0UxAYT6aM3bEuj0lwjoACI6UILCRSYxNWBKnbpIpMEkthgLIZGAAKgtJjASSQ6AAE4pvIwAAAAAAAAABWFgMBNisCgJsqwEMLE2AwEm2MAAAAAAAAAAAAAAAAAAAEAAAAAAACABMBMTGxMCUrmbmMMzNgABpAAMnJQgCgAABkPBdCaAlIYVQsgMT+oUJqgCn5HsCaB/QAsVjCgCyeRtMQDGhJjsAYgsAAmWxRE8qgITtmqVIzjGnk0QDAAACSgAkAAAolrJQgExFCaAQUHI0wENA2KwBsAsrAEg7BugAVhYmrEwKsCaADyKChgAqGAAAAMBAMAJoYUACo6Oj0Hq6ytYRiotuluz2eh0FpaSbWXuB0xSSSXA2AmwBsltWMTWbAYmxXwACc2nsUnglJ2MBqVibY0goCU2yrodEtZAMN2NMEkgbSAdkttDtBgBKwyMYCpiobsaAVUFsbIboBjTTZN2thrHADYJANgTVMLyAUAxDSGAkxgAAAAAAAAAAAAAAAAAAAh2FgIAAAAAAQmMTATExsl7MB6ayamWluagNACAAEMLAQAIBgxDoBCKoQCoCrJsAoACwAAFYBQUDCwCgoLFYDoKFYWAUKrGKwCkMVgmAwCxWAwFYWAyR2FgIAAAoQwATQqGACaFRQAS1QWU0KgJYrKaBoCbJbZdCoCVdAUAHkAAAAAAAAAAwAAAAHFOUkluwOjotH5NVNrCPaSpJI5+j0VpaS8nQACY2JgITdDE1YBgLQUOgFgVjodAJMTGMAQMAAKFQwAVDoAAAAAAAAAZPbkoAEkOgAAAAAAAAAAAAAAAAC0KwGAmxZAoAsLAAslsABsVsqgoCW2Cux0FAMAAAExgAhMYmAmS9imSwK00aEQRYAOxDAQBsADoQmxWBVibB5JpgUmDYJCqwFYNlJCoCcjpjoMAIEh4QWkANYFQWg7kANCoO5BaAKBIO5BaAKE0OxWgJKSHgMAKgoeAwAqCh4DACoKCwtAMkdhYCAoAJACgIHQDoCQGFAIQwaAkGOhMAAAA8WxiABgArAYAAAFgAAdvQ6PfPuawtjkhFzmkuT2+l0Vp6aVAbpUqQAMBMTAGAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAALAACw5ALCwoKATyKmVQmgJbKTBq2CVAOiaKAAoKAAAQxAAAAAAAAAAgATGIBMl7lMl5YFwLFBYGA0AAAhUyqBgKiaG2kS5oCgtIzc0S9QDZyRLmjF6hL1PYGzmgczmep7E9T2B0/IL5Dmer7Jer7A6nMTn7Ob5SXqgdXf7F8hyvVE9UDr7/AGL5PZy/KxfIwOv5A+Q5PkYfIwOv5A+U5O9jU2B1/IHyHKpjUwOr5PYfJ7OXvH3gdPyB8hz941MDfvDvMO8fcBv3h3mPcPu9ga94d5lYWBt3j7zCwsDfuDuMO4feBt3ILMO9j7wNrCzHvH3ga2hYM+8O8CwI7wA8cAAB2AgAYCHYBYxD04Oc0lyB3dBoW+9o9aKpUYdNpKEEqNwAGOxMBCGIBsQAAAAAAAAAAgAYAAAAAAAAAAAAAAAAAAAAAABZNlUFAIVFAAUAAAAAAABYWAAK0HcAwJ7g70BQEd/sHNAUOzLu9h3gaWgM+8O8DQDPvF3gagZ94d4FiZPcHcAMP7gsFlgaR2GJbD2AYN0S5JGctQDRzSM3qUYy1PZm9QDZ6jJep7MHMhzbA3eoQ9QytsO1sCnq+yXqMFBsa0vQEObByZotL0NaXoDHLCmb/H6H8foDn7WHazo+MfYBzdrH2HR2eg7PQHP2D7Tfs9B2AYdo+w37A7AMOwOw37PQdnoDHsDsNuz0PsAx7Q7TbsF2gZdrCmbdgu0DLI6Zp2j7AMh2zTsF2ARkLL7fQu0BWFj7RdoBYWLtYUwCwsVMKYDsLJyFAVYu4WRZAruAgAOEAABWMAAAAAA7+g0bfc0celBzmkj2um01CCVAdEVSQwEAAAgAAAAAAAAAQDAQAAAADAQAMAsLAAFaC0AwFaDuAYE9yF3gWBHeJzQGgWZOfsXf7A1tBaMXqEvUA6O5B3I5/kF3sDo7xd5h3slzYHR3oTmYd7Jc2B0PUF3mHcxd7A3c/YnP2Y9z8hb8gaufsXf7M79ix5A17/Yd6MseQtAa96H3IxtBaA27kLuMu9Cc0BvYWYfID1UBvYWc/wAvsXzewOpP2NM4/nrkP6j2B22io0cK6leTXT10+QO1OkTLUSMvktYIbbAc9WzJybK7RqHoDFpsOxs3UENRQGC0r3GtJeDekFAZLTXga014NAAjsQ+0oAJ7R0MKAVBQ6ABUFDABUOgAAoKAACgoAAKCgAAoKAACgoLAAoVDABUFDABUFAACoAAAaFQwAntFRYARRNFMQCoVFUICaCihAT2gVQAeUUSAFASUAABpoaffNLgDs6HQ/uaPUiqRjoaajFJG4DQCcqJc0BQEOaE9RAaBZk9VLkj5l5A6LJtHP868kvqF5A6nITkjl/qF5D515A6e4O45vmXkn5l5A6u5B3o5XrLyS9deQOzvQu9HF8/sX9QvIHb3oPkOL+oXkT115A7XqA9Q4nrryT/UewO16gfJ7OH5/YPX9gdr1PYnP2cXz+w+f2B2PU9ieovJxvXXkXzryB2OaE9RHJ868kvXQHY5oO84n1AvnA7fkQfIcP8AUMHrsDteoJ6ns4XrPyJ6rfIHd8nsO9eTg+WXkPkfkDu+ReRfKvJw978h3vyB3fJHyHyrycHe/LDuYHc9ZeRPXXk4u5itgd3zryJ9RHycVsLYHW+pQn1JyWwtgdT6hkvqGc4AbPXYnrSfJkAGnyvyJ6j8kABXe/LDub5JACu5rk20dZqSTZhwCdNMD2NF2ka0cnTTtI7FlAKgHQqAACgAAAAAAAAAAAAALQDEGAwAAFryFoAALXkLXkAALXkVoBgLuXkO5eQGAu5eQtAMBdy8haAYCteRdy8gUAu5C70BQhfIhfIgKELvRPegLAj5EHyICwI+RB8iAsmyXqIT1EBQhd6DvAYEuaQvkQFCF8kRPUQFAR8iADzQAAAAAAN+nmoTVmAXQHvaWunFZRr8qrc+fjrTjs2aLqp1uB7E9dJbnPLqVe55r6ib3ZL1H5A9J9UvJnLqkuTgeoyXJvkDtl1b8mb6pvk5bYAbvqG+RPXfkxADb5n5D5n5MQA2+Z+Q+Z+TEANvmfkXysyADT5GHyPyZgBp8j8h8j8mYAX3vyHyMgAK72HcyQAruYdzJAB2wtiAB2xWwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOrpZ06PTg7R4+lLtmeho6ypZA66DCMXrxrczfULyB0OSRLmkcz172Zm9Ztgdb1UL5kcfyNkvUfkDuesvJL115OFzb5F3PyB3vXXkl9QvJwuTrchyfkD0HrryHzrycKl7DuXkDu/qF5H85w968i+ReQO7+oXkT115OL5F5H3ryB2fP7D5/Zx968h3ryB2fP7E9f2cfyLyHyLyB1/P7F8/s5e9B3oDq+f2D1/Zy/Ig+RAdP8AUe2P5/Zy/IhfIB1PX9h8/tnL8gfIB0vX9g9dnN8gfIBv8zD5jn70HegOn5WD1Wc3yA9QDf5mHzM5+8O8Df5mHzM5+8O8Do+Vg9ZnP3sO5gbPWfkPmfkw7mFsDd6zJeqzG2AGvzMT1mZgBp8r8gZgAAAAMBDAAAAEOgKSAloRpQqAgCqCgJAqgoCQKoVAIB0FAIB0OgJAqgoCQKoKAkCqFQCAdBQCAqhUAgHQUAgHQUAgHQUAgAAAB0IAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHQAmWptbMlItRAHqyfIu9+SnAlwAXyMfyMXaFAHyMO+TCgoCk2xiSK4AlvBm2W2RVsAsLCgoAsLCgoAsLCgoBAVQUBIFUFASA6CgEA6CgEA6CgEA6CgEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAC0AAMTAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAACoKAAGAAAqCgAAoKAACgoAAQAAAAAAAAAAAAAAAAAAAHIAACGAAIAAAAAAAAAAAABjQABUTRAAFUhUAAJiYABIAADQMAAhgAAMAAAAAAAAAAVAABQUAAFBQAAAAAAAACoYAACoAAVBQAAAAAAAACAAAAAAAAAAAAAAAAAAAD/2Q==" alt=""><div class="sym-row"><span class="sym" aria-hidden="true"><span class="icon icon-chart-column"></span></span><h3>Facts</h3></div><span class="kind">Statistics or research</span><p>The benchmark behind your line</p></div>
@@ -2231,7 +2324,7 @@ html.is-print:not(.show-all) .media-split:has(> [data-hold]) { grid-template-col
 <p class="readout-also">Verdict: pass or fail, and what it triggered</p>
 <div class="asks is-bold"><span><i class="icon icon-hammer" aria-hidden="true"></i>What did you do?</span><span><i class="icon icon-lightbulb" aria-hidden="true"></i>What did you learn?</span><span><i class="icon icon-handshake" aria-hidden="true"></i>How can we help?</span></div>
 </div>
-<footer class="prov">Photos on Pixabay: lil_foot_, 6689062, Surprising_Media, tranmautritam.</footer>
+<footer class="prov">Photos on Pixabay: <a class="cite" href="https://pixabay.com/photos/open-book-library-education-read-1428428/">lil_foot_</a>, <a class="cite" href="https://pixabay.com/photos/financial-analytics-blur-business-2860753/">6689062</a>, <a class="cite" href="https://pixabay.com/photos/people-woman-mother-daughter-7469420/">Surprising_Media</a>, <a class="cite" href="https://pixabay.com/photos/iphone-hand-phone-mobile-phone-5537230/">tranmautritam</a>.</footer>
 </section>
 
 <section id="m05-widen-it" class="slide" data-archetype="divider" data-chapter="Widen it: many solutions to one problem" data-gist="Widen it">
@@ -2293,7 +2386,7 @@ html.is-print:not(.show-all) .media-split:has(> [data-hold]) { grid-template-col
     <p style="margin:0;text-align:center;font-size:32px;font-weight:700;color:var(--muted-foreground)">Today they use a spreadsheet and a Friday check, and lose finalists after a week</p>
     <p style="margin:0;justify-self:center;padding:8px 26px;border-radius:999px;background:var(--sticky);font-size:30px;font-weight:700"><span class="icon icon-sparkles" aria-hidden="true"></span> Go wilder on the shape. An agent runs the follow-up as a service, paid per hire kept</p>
   </div>
-  <footer class="prov" data-kind="Illustrative">Made-up recruiting venture, as in the Validating problems (M04) workshop. Photos: tranmautritam, VinzentWeinbeer, DariuszSankowski on Pixabay. Logos are trademarks of their owners.</footer>
+  <footer class="prov" data-kind="Illustrative">Made-up recruiting venture, as in the Validating problems (M04) workshop. Photos: <a class="cite" href="https://pixabay.com/photos/iphone-hand-phone-mobile-phone-5537230/">tranmautritam</a>, <a class="cite" href="https://pixabay.com/photos/make-a-phone-call-mobile-phone-5190643/">VinzentWeinbeer</a>, <a class="cite" href="https://pixabay.com/photos/iphone-6s-plus-apple-white-screen-1032782/">DariuszSankowski</a> on Pixabay. Logos are trademarks of their owners.</footer>
   </section>
 
 <section id="m05-use-ai-to-go-wide" class="slide" data-archetype="demo" data-anchor="think-big" data-anchor-part="wide" data-chapter="Widen it: many solutions to one problem" data-gist="AI ideation skill">
@@ -2414,7 +2507,7 @@ The tested problem in the segment's words, and the conversation notes behind it,
     <div style="display:flex;align-items:center;gap:20px;align-self:center"><span class="mantra-num" data-anim="rise" style="--num-size:230px">4</span><span class="mantra-word" style="font-size:84px">hours</span></div>
     <div style="align-self:center"><svg viewBox="0 0 1180 250" role="img" aria-label="A bar of four hours: three hours thinking about what to build, in blue, then one hour building, in magenta" style="display:block;width:100%;height:auto"><rect x="0" y="20" width="864" height="120" rx="14" style="fill:var(--primary)"/><rect x="870" y="20" width="290" height="120" rx="14" style="fill:var(--diagram-magenta)"/><text x="435" y="96" text-anchor="middle" style="fill:var(--primary-foreground);font-size:40px;font-weight:800;font-family:Inter,sans-serif">3 hours: what to build?</text><text x="1015" y="96" text-anchor="middle" style="fill:var(--primary-foreground);font-size:36px;font-weight:800;font-family:Inter,sans-serif">1 hour: build</text><path d="M0 170 H1160" style="stroke:var(--context-foreground);stroke-width:3;fill:none"/><path d="M0 162 V178" style="stroke:var(--context-foreground);stroke-width:3"/><text x="14" y="212" text-anchor="middle" style="fill:var(--muted-foreground);font-size:26px;font-weight:600;font-family:Inter,sans-serif">0</text><path d="M290 162 V178" style="stroke:var(--context-foreground);stroke-width:3"/><text x="290" y="212" text-anchor="middle" style="fill:var(--muted-foreground);font-size:26px;font-weight:600;font-family:Inter,sans-serif">1</text><path d="M580 162 V178" style="stroke:var(--context-foreground);stroke-width:3"/><text x="580" y="212" text-anchor="middle" style="fill:var(--muted-foreground);font-size:26px;font-weight:600;font-family:Inter,sans-serif">2</text><path d="M870 162 V178" style="stroke:var(--context-foreground);stroke-width:3"/><text x="870" y="212" text-anchor="middle" style="fill:var(--muted-foreground);font-size:26px;font-weight:600;font-family:Inter,sans-serif">3</text><path d="M1160 162 V178" style="stroke:var(--context-foreground);stroke-width:3"/><text x="1146" y="212" text-anchor="middle" style="fill:var(--muted-foreground);font-size:26px;font-weight:600;font-family:Inter,sans-serif">4</text><text x="580" y="246" text-anchor="middle" style="fill:var(--muted-foreground);font-size:26px;font-weight:600;font-family:Inter,sans-serif">hours of one iteration</text></svg></div>
   </div>
-  <footer class="prov" data-kind="Framework"><a class="cite" href="https://quoteinvestigator.com/2014/05/22/solve/">Quote Investigator (2014, updated 2026). I would spend 55 minutes defining the problem.</a> No evidence Einstein said it. Earliest version 1945, crediting the mathematician Robert J. Aley with fifty minutes of study.</footer>
+  <footer class="prov" data-kind="Framework"><a class="cite" href="https://quoteinvestigator.com/2014/05/22/solve/">Quote Investigator (2014, updated 2026). I would spend 55 minutes defining the problem. No evidence Einstein said it. Earliest version 1945, crediting the mathematician Robert J. Aley with fifty minutes of study.</a></footer>
   </section>
 
 <section id="m05-throw-away-dummies" class="slide" data-archetype="build" data-chapter="Widen it: many solutions to one problem" data-gist="Throw-away dummies">
@@ -2566,7 +2659,7 @@ The tested problem in the segment's words, and the conversation notes behind it,
       <div style="grid-column:1 / -1"><div class="field field-navy" style="height:100%;padding:20px 28px;border-radius:18px;color:var(--primary-foreground);display:grid;gap:8px;align-content:center"><span style="display:flex;align-items:center;gap:10px;font-size:28px;font-weight:800"><span class="icon icon-search" aria-hidden="true"></span>Competition</span><p style="margin:0;font-size:36px;font-weight:700;line-height:1.2">Earlier players with tiny storage</p></div></div>
     </div>
   </div>
-  <footer class="prov" data-kind="Framework"><a class="cite" href="https://www.strategyzer.com/library/the-customer-value-map-v-0-8-now-called-value-proposition-canvas">Osterwalder, A. (2012). The Customer Value Map v.0.8. Strategyzer.</a> In the course's four boxes. Competition is our reading. Photo: mikefoster on Pixabay. Logos are trademarks of their owners.</footer>
+  <footer class="prov" data-kind="Framework"><a class="cite" href="https://www.strategyzer.com/library/the-customer-value-map-v-0-8-now-called-value-proposition-canvas">Osterwalder, A. (2012). The Customer Value Map v.0.8. Strategyzer.</a> In the course's four boxes. Competition is our reading. Photo: <a class="cite" href="https://pixabay.com/photos/ipod-music-mp3-player-songs-1428165/">mikefoster</a> on Pixabay. Logos are trademarks of their owners.</footer>
   </section>
 <section class="slide" data-shared="psc-to-vpc" data-archetype="claim" id="m05-problem-space-fills-the-canvas" data-chapter="Sharpen it: ten times better on one thing" data-gist="Problem space to canvas">
   <div class="head">
@@ -2603,7 +2696,7 @@ The tested problem in the segment's words, and the conversation notes behind it,
       <div style="position:absolute;right:30px;top:396px;padding:12px 22px;border-radius:14px;background:var(--diagram-purple);color:#fff;font-size:34px;font-weight:800;line-height:1.15;text-align:right">Who really<br>pays to fix it?</div>
       <div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-1.5deg);padding:18px 30px;background:var(--sticky);font-size:36px;font-weight:800;line-height:1.15;text-align:center;box-shadow:var(--shadow-card)">Your<br>segment</div>
     </div></div>
-  <footer class="prov" data-kind="Illustrative">In the made-up recruiting venture the recruiter suffers, the head of talent pays. Photos: StartupStockPhotos, u_c48rf6ybx8 on Pixabay.</footer>
+  <footer class="prov" data-kind="Illustrative">In the made-up recruiting venture the recruiter suffers, the head of talent pays. Photos: <a class="cite" href="https://pixabay.com/photos/startup-business-people-students-849804/">StartupStockPhotos</a>, <a class="cite" href="https://pixabay.com/photos/business-work-office-woman-10186537/">u_c48rf6ybx8</a> on Pixabay.</footer>
   </section>
 
 <section id="m05-your-real-competitor-is-what-they-use-today" class="slide" data-archetype="framework" data-chapter="Sharpen it: ten times better on one thing" data-gist="Real competitor">
@@ -2615,7 +2708,7 @@ The tested problem in the segment's words, and the conversation notes behind it,
     <div class="diagram"><svg viewBox="0 0 1000 610" role="img" aria-label="Three circles of competitors with the status quo in the middle" style="display:block;width:100%;height:auto"><circle cx="500" cy="400" r="200" style="fill:var(--primary)"/><circle cx="300" cy="210" r="200" style="fill:var(--diagram-navy);opacity:0.85"/><circle cx="700" cy="210" r="200" style="fill:var(--diagram-purple);opacity:0.85"/><text x="240" y="150" text-anchor="middle" style="fill:var(--primary-foreground);font-size:32px;font-weight:700;font-family:Inter,sans-serif">Similar value</text><text x="240" y="190" text-anchor="middle" style="fill:var(--primary-foreground);font-size:32px;font-weight:700;font-family:Inter,sans-serif">propositions</text><text x="760" y="150" text-anchor="middle" style="fill:var(--primary-foreground);font-size:32px;font-weight:700;font-family:Inter,sans-serif">Similar</text><text x="760" y="190" text-anchor="middle" style="fill:var(--primary-foreground);font-size:32px;font-weight:700;font-family:Inter,sans-serif">painpoints</text><text x="500" y="500" text-anchor="middle" style="fill:var(--primary-foreground);font-size:32px;font-weight:700;font-family:Inter,sans-serif">Similar segments</text><rect x="370" y="250" width="260" height="110" rx="16" style="fill:var(--sticky)"/><text x="500" y="297" text-anchor="middle" style="fill:var(--foreground);font-size:30px;font-weight:800;font-family:Inter,sans-serif">What they</text><text x="500" y="337" text-anchor="middle" style="fill:var(--foreground);font-size:30px;font-weight:800;font-family:Inter,sans-serif">use today</text></svg></div>
     <figure class="photo-tile" style="height:600px"><img src="media/m05-spreadsheet.jpg" alt="Hands on a laptop with a spreadsheet, seen from above"><div class="cap"><b>What they use today</b><span>A spreadsheet, an email, an intern, or nothing</span></div></figure>
   </div>
-  <footer class="prov" data-kind="Bastian">Course material, with the status quo added in the middle. Photo: Pexels on Pixabay.</footer>
+  <footer class="prov" data-kind="Bastian">Course material, with the status quo added in the middle. Photo: <a class="cite" href="https://pixabay.com/photos/notebook-typing-coffee-computer-1850613/">Pexels</a> on Pixabay.</footer>
   </section>
 
 <section id="m05-your-calls-fill-the-canvas" class="slide" data-archetype="claim" data-chapter="Sharpen it: ten times better on one thing" data-gist="Canvas filled by agent">
@@ -2698,7 +2791,7 @@ Transcripts or notes, names swapped, plus the team's Pain Map and Interview Log 
     <figure class="photo-tile" style="height:470px"><img src="media/m05-writing-check.jpg" alt="A hand writing a paper check"></figure>
     <div class="diagram"><svg viewBox="0 0 1000 480" role="img" aria-label="Bars to scale, days until a payment arrives on eBay. A check by mail: 7 to 10 days. PayPal: as soon as the auction ends" style="display:block;width:100%;height:auto"><text x="0" y="34" text-anchor="start" style="fill:var(--foreground);font-size:32px;font-weight:800;font-family:Inter,sans-serif">Days until a payment on eBay arrives</text><text x="0" y="96" text-anchor="start" style="fill:var(--context-foreground);font-size:32px;font-weight:700;font-family:Inter,sans-serif">A check by mail</text><rect x="0" y="112" width="630" height="96" rx="12" style="fill:var(--context)"/><rect x="618" y="112" width="282" height="96" rx="12" style="fill:var(--context);opacity:.55"/><text x="880.0" y="174" text-anchor="end" style="fill:var(--foreground);font-size:36px;font-weight:800;font-family:Inter,sans-serif">7 to 10 days</text><g><text x="0" y="270" style="fill:var(--primary);font-size:32px;font-weight:800;font-family:Inter,sans-serif">PayPal</text></g><rect x="0" y="286" width="14" height="96" rx="6" style="fill:var(--primary)"/><text x="34" y="348" text-anchor="start" style="fill:var(--primary);font-size:36px;font-weight:800;font-family:Inter,sans-serif">as soon as the auction ends</text><path d="M0 404 L900 404" style="stroke:var(--context-foreground);stroke-width:2;fill:none"/><path d="M0 404 L0 412" style="stroke:var(--context-foreground);stroke-width:2"/><text x="0.0" y="442" text-anchor="start" style="fill:var(--muted-foreground);font-size:26px;font-weight:600;font-family:Inter,sans-serif">0</text><path d="M450 404 L450 412" style="stroke:var(--context-foreground);stroke-width:2"/><text x="450.0" y="442" text-anchor="middle" style="fill:var(--muted-foreground);font-size:26px;font-weight:600;font-family:Inter,sans-serif">5</text><path d="M900 404 L900 412" style="stroke:var(--context-foreground);stroke-width:2"/><text x="900.0" y="442" text-anchor="middle" style="fill:var(--muted-foreground);font-size:26px;font-weight:600;font-family:Inter,sans-serif">10</text><text x="900" y="474" text-anchor="end" style="fill:var(--foreground);font-size:26px;font-weight:700;font-family:Inter,sans-serif">days</text></svg></div>
   </div>
-  <footer class="prov" data-kind="Framework"><a class="cite" href="https://www.penguinrandomhouse.com/books/234730/">Thiel, P., &amp; Masters, B. (2014). <i>Zero to One</i>. Crown Business.</a> Photo: 5317367 on Pixabay. Logos are trademarks of their owners.</footer>
+  <footer class="prov" data-kind="Framework"><a class="cite" href="https://www.penguinrandomhouse.com/books/234730/">Thiel, P., &amp; Masters, B. (2014). <i>Zero to One</i>. Crown Business.</a> Photo: <a class="cite" href="https://pixabay.com/photos/cheques-administration-hand-2672195/">5317367</a> on Pixabay. Logos are trademarks of their owners.</footer>
   </section>
 
 <section id="m05-losses-loom-larger" class="slide" data-let="lam=1.96" data-archetype="claim" data-chapter="Sharpen it: ten times better on one thing" data-gist="Losses loom larger">
@@ -2708,7 +2801,7 @@ Transcripts or notes, names swapped, plus the team's Pain Map and Interview Log 
     <p class="sub">Mean of 607 estimates from 150 articles, 1992 to 2017. Bars to scale</p>
   </div>
   <div class="content dv-chart"><svg viewBox="0 0 1640 340" role="img" aria-label="Bars to scale, how much a change weighs: a gain of 1 against a loss that weighs 1.96" style="display:block;width:auto;height:318px;max-width:100%"><text x="0" y="88" text-anchor="start" style="fill:var(--primary);font-size:38px;font-weight:800;font-family:Inter,sans-serif">A gain</text><rect x="330" y="30" width="536" height="96" rx="12" style="fill:var(--primary)"/><text x="884.3636363636364" y="94" text-anchor="start" style="fill:var(--primary);font-size:44px;font-weight:800;font-family:Inter,sans-serif">1</text><text x="0" y="208" text-anchor="start" style="fill:var(--diagram-magenta);font-size:38px;font-weight:800;font-family:Inter,sans-serif">A loss</text><rect x="330" y="150" width="1049" height="96" rx="12" style="fill:var(--diagram-magenta)"/><text x="1396.590909090909" y="214" text-anchor="start" style="fill:var(--diagram-magenta);font-size:44px;font-weight:800;font-family:Inter,sans-serif" data-calc="lam">1.96</text><path d="M330 264 L1510 264" style="stroke:var(--context-foreground);stroke-width:2;fill:none"/><path d="M330 264 L330 272" style="stroke:var(--context-foreground);stroke-width:2"/><text x="330.0" y="300" text-anchor="middle" style="fill:var(--muted-foreground);font-size:26px;font-weight:600;font-family:Inter,sans-serif">0</text><path d="M866 264 L866 272" style="stroke:var(--context-foreground);stroke-width:2"/><text x="866.3636363636364" y="300" text-anchor="middle" style="fill:var(--muted-foreground);font-size:26px;font-weight:600;font-family:Inter,sans-serif">1</text><path d="M1403 264 L1403 272" style="stroke:var(--context-foreground);stroke-width:2"/><text x="1402.7272727272727" y="300" text-anchor="middle" style="fill:var(--muted-foreground);font-size:26px;font-weight:600;font-family:Inter,sans-serif">2</text><text x="330" y="336" text-anchor="start" style="fill:var(--foreground);font-size:28px;font-weight:700;font-family:Inter,sans-serif">How much it weighs, a gain of the same size = 1</text></svg>
-    <div class="derive"><span class="derive-label">The maths</span><div class="derive-body"><div class="derive-col"><p class="derive-rule">Switch when gain &gt; <var>w</var> × loss</p><p class="derive-calc"><var>w</var> = <b data-calc="lam">1.96</b></p></div><div class="derive-col"><p class="derive-rule">You overrate your gain too, so build <var>w</var> × <var>w</var> better</p><p class="derive-calc"><span data-calc="lam">1.96</span>² = <b data-calc="lam**2">3.8</b>. Gourville names a <span data-calc="9">9</span>x mismatch. Aim for <b data-calc="10">10</b></p></div></div><a class="derive-link" href="#m05-derive-ten-x">Full derivation <i class="icon icon-arrow" aria-hidden="true"></i></a></div>
+    <div class="derive"><span class="derive-label">The maths</span><div class="derive-body"><div class="eq"><span class="t"><b data-calc="lam">1.96</b><i>a loss weighs</i></span><span class="op">×</span><span class="t"><b data-calc="lam">1.96</b><i>you overrate it</i></span><span class="op">=</span><span class="t res"><b data-calc="lam**2">3.8×</b><i>better, at least</i></span></div><div class="eq"><span class="t"><b data-calc="lam**2">3.8×</b><i>the mechanism</i></span><span class="op">&lt;</span><span class="t"><b data-calc="9">9×</b><i>the mismatch</i></span><span class="op">&lt;</span><span class="t res"><b data-calc="10">10×</b><i>aim for</i></span></div></div><a class="derive-link" href="#m05-derive-ten-x">Full derivation <i class="icon icon-arrow" aria-hidden="true"></i></a></div>
   </div>
   <footer class="prov" data-kind="Research"><a class="cite" href="https://doi.org/10.1257/jel.20221698">Brown et al. (2024). Meta-analysis of empirical estimates of loss aversion.</a> <i>Journal of Economic Literature</i>, 62(2). <a class="cite" href="https://doi.org/10.1007/bf00055564">Samuelson &amp; Zeckhauser (1988).</a> <a class="cite" href="https://hbr.org/2006/06/eager-sellers-and-stony-buyers-understanding-the-psychology-of-new-product-adoption">Gourville (2006)</a>, a framework.</footer>
   </section>
@@ -2758,7 +2851,7 @@ Transcripts or notes, names swapped, plus the team's Pain Map and Interview Log 
     <p class="sub">"Know within an hour." Heard from 4 recruiters, not measured yet</p>
   </div>
   <div class="content dv-chart"><svg viewBox="0 0 1640 420" role="img" aria-label="Bars to scale: 40 working hours today against 1 hour with the alert" style="display:block;width:100%;height:auto"><text x="0" y="50" text-anchor="start" style="fill:var(--muted-foreground);font-size:34px;font-weight:700;font-family:Inter,sans-serif">Today: spreadsheet, Friday check</text><rect x="0" y="70" width="1600" height="90" rx="12" style="fill:var(--context)"/><text x="1580" y="128" text-anchor="end" style="fill:var(--context-foreground);font-size:32px;font-weight:800;font-family:Inter,sans-serif">up to 1 week = <tspan data-calc="week">40</tspan> working hours</text><path d="M800 60 V170" style="stroke:var(--foreground);stroke-width:4;stroke-dasharray:10 8;fill:none"/><text x="816" y="190" text-anchor="start" style="fill:var(--foreground);font-size:28px;font-weight:800;font-family:Inter,sans-serif">on average <tspan data-calc="mean">20</tspan> hours</text><text x="0" y="220" text-anchor="start" style="fill:var(--primary);font-size:34px;font-weight:700;font-family:Inter,sans-serif">With the alert</text><rect x="0" y="236" width="40" height="90" rx="8" style="fill:var(--primary)"/><text x="60" y="294" text-anchor="start" style="fill:var(--primary);font-size:36px;font-weight:800;font-family:Inter,sans-serif">1 hour</text><path d="M0 348 L1600 348" style="stroke:var(--context-foreground);stroke-width:2;fill:none"/><text x="0" y="378" text-anchor="start" style="fill:var(--muted-foreground);font-size:24px;font-weight:600;font-family:Inter,sans-serif">0</text><text x="800" y="378" text-anchor="middle" style="fill:var(--muted-foreground);font-size:24px;font-weight:600;font-family:Inter,sans-serif">20</text><text x="1600" y="378" text-anchor="end" style="fill:var(--muted-foreground);font-size:24px;font-weight:600;font-family:Inter,sans-serif">40</text><text x="0" y="410" text-anchor="start" style="fill:var(--foreground);font-size:26px;font-weight:700;font-family:Inter,sans-serif">Working hours until the recruiter knows a finalist went quiet</text></svg>
-    <div class="derive"><span class="derive-label">The maths</span><div class="derive-body"><div class="derive-col"><p class="derive-rule">faster = hours today ÷ hours with the alert</p><p class="derive-calc">Longest wait <span data-calc="week">40</span> ÷ <span data-calc="alert">1</span> = <b data-calc="week/alert">40×</b>, average <span data-calc="mean">20</span> ÷ <span data-calc="alert">1</span> = <b data-calc="mean/alert">20×</b></p></div><div class="derive-col"><p class="derive-rule">Both clear the <span data-calc="10">10</span>× of switching</p><p class="derive-calc"><b data-calc="mean/alert/10">2</b> times over, on an average week</p></div></div><a class="derive-link" href="#m05-derive-ten-x">Full derivation <i class="icon icon-arrow" aria-hidden="true"></i></a></div>
+    <div class="derive" style="grid-template-columns:auto minmax(0,1fr);column-gap:28px;row-gap:4px;padding:10px 22px"><span class="derive-label">The maths</span><div class="derive-body" style="grid-row:span 2;column-gap:44px"><div class="eq"><span class="t"><b><span data-calc="week">40</span> h</b><i>longest wait</i></span><span class="op">÷</span><span class="t"><b><span data-calc="alert">1</span> h</b><i>alert</i></span><span class="op">=</span><span class="t res"><b data-calc="week/alert">40×</b><i>faster</i></span></div><div class="eq beside"><span class="t"><b><span data-calc="mean">20</span> h</b><i>average wait</i></span><span class="op">÷</span><span class="t"><b><span data-calc="alert">1</span> h</b><i>alert</i></span><span class="op">=</span><span class="t"><b data-calc="mean/alert">20×</b><i>faster</i></span><span class="op then">÷</span><span class="t"><b data-calc="10">10×</b><i>to switch</i></span><span class="op">=</span><span class="t res"><b data-calc="mean/alert/10">2</b><i>times over</i></span></div></div><a class="derive-link" href="#m05-derive-ten-x">Full derivation <i class="icon icon-arrow" aria-hidden="true"></i></a></div>
   </div>
   <footer class="prov" data-kind="Illustrative">Made-up recruiting venture. A week counted as 40 working hours, a finalist goes quiet on average halfway to the Friday check.</footer>
   </section>
@@ -2874,7 +2967,7 @@ Transcripts or notes, names swapped, plus the team's Pain Map and Interview Log 
     <figure class="photo-tile" style="height:600px"><img src="media/m05-maglev.jpg" alt="A white maglev train in a station"><div class="cap"><b>"But I cannot build a maglev-monorail in 4 hours or less!"</b></div></figure>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;height:600px"><div class="field field-magenta" style="padding:30px 34px;border-radius:20px;color:var(--primary-foreground);display:grid;gap:30px;align-content:start"><span style="font:800 28px var(--font-sans);letter-spacing:0.08em">BUSINESS SOLUTION</span><p style="margin:0;font-size:36px;line-height:1.22;font-weight:600">Does the market need it?</p><p style="margin:0;font-size:36px;line-height:1.22;font-weight:600">What will it pay?</p><p style="margin:0;font-size:36px;line-height:1.22;font-weight:800">Solve this first.</p><p style="margin:0;font-size:36px;line-height:1.22;font-weight:600">It sets your tech constraints.</p></div><div class="" style="padding:30px 34px;border-radius:20px;background:var(--context);color:var(--context-foreground);display:grid;gap:30px;align-content:start"><span style="font:800 28px var(--font-sans);letter-spacing:0.08em">TECH SOLUTION</span><p style="margin:0;font-size:36px;line-height:1.22;font-weight:600">Can we deliver it at scale?</p><p style="margin:0;font-size:36px;line-height:1.22;font-weight:600">Reliably, on a budget?</p><p style="margin:0;font-size:36px;line-height:1.22;font-weight:600">Must fit the business.</p><p style="margin:0;font-size:36px;line-height:1.22;font-weight:600">The simplest one wins.</p></div></div>
   </div>
-  <footer class="prov" data-kind="Bastian">Course material. Photo: PublicDomainPictures on Pixabay.</footer>
+  <footer class="prov" data-kind="Bastian">Course material. Photo: <a class="cite" href="https://pixabay.com/photos/train-japan-station-tokyo-city-164252/">PublicDomainPictures</a> on Pixabay.</footer>
   </section>
 
 <section id="m05-magic-behind-the-interface" class="slide" data-archetype="build" data-chapter="Cut it: the killer use case, the rest by hand" data-gist="Smoke and mirrors" data-anchor="every-application" data-anchor-part="interface">
@@ -2892,7 +2985,7 @@ Transcripts or notes, names swapped, plus the team's Pain Map and Interview Log 
     <h2 class="title">Fake the <span class="mark">magic</span>. Test the wish</h2>
   </div>
   <div class="content" data-explore="state" data-state="w=coffee" style="display:grid;grid-template-rows:auto 1fr;gap:12px;height:620px;min-height:0"><div class="xctl room-only"><button data-set="w=coffee">A coffee</button><button data-set="w=city">The city</button><button data-set="w=home">Your home</button><button data-set="w=space">Space</button></div><div data-when="w=coffee" style="display:grid;grid-template-columns:1fr 72px 1fr 72px 1fr;gap:8px;min-height:0"><figure class="photo-tile"><img src="media/m05-coffee.jpg" alt="A hand holding a takeaway coffee cup in a busy street"><div class="cap"><b>The wish</b><span>a fresh coffee within 10 minutes</span></div></figure><i class="icon icon-arrow" style="width:64px;height:64px;color:var(--context-foreground);align-self:center;justify-self:center"></i><div class="field field-magenta" style="border-radius:22px;display:grid;place-items:center;align-content:center;gap:28px;padding:30px;color:var(--primary-foreground);text-align:center"><span style="font-size:44px;font-weight:800">The interface</span><span style="display:block;padding:24px 34px;border-radius:999px;background:var(--background);color:var(--foreground);font-size:34px;font-weight:800">Coffee now</span><span style="font-size:30px">one button, nothing else</span></div><i class="icon icon-arrow" style="width:64px;height:64px;color:var(--context-foreground);align-self:center;justify-self:center"></i><figure class="photo-tile"><img src="media/m05-bike-courier.jpg" alt="A cyclist riding through a city at night"><div class="cap"><b>The magic, faked</b><span>a person on a bike, not a delivery network</span></div></figure></div><div data-when="w=city" style="display:grid;grid-template-columns:1fr 72px 1fr 72px 1fr;gap:8px;min-height:0"><figure class="photo-tile"><img src="media/m05-wish-city.jpg" alt="City traffic at night, lights blurred"><div class="cap"><b>The wish</b><span>get anywhere in the city</span></div></figure><i class="icon icon-arrow" style="width:64px;height:64px;color:var(--context-foreground);align-self:center;justify-self:center"></i><div class="field field-magenta" style="border-radius:22px;display:grid;place-items:center;align-content:center;gap:28px;padding:30px;color:var(--primary-foreground);text-align:center"><span style="font-size:44px;font-weight:800">The interface</span><span style="display:block;padding:24px 34px;border-radius:999px;background:var(--background);color:var(--foreground);font-size:34px;font-weight:800">Ride now</span><span style="font-size:30px">one button, nothing else</span></div><i class="icon icon-arrow" style="width:64px;height:64px;color:var(--context-foreground);align-self:center;justify-self:center"></i><figure class="photo-tile"><img src="media/m05-wish-taxi.jpg" alt="A taxi with passengers in the city"><div class="cap"><b>The magic, faked</b><span>a driver, not a robotaxi</span></div></figure></div><div data-when="w=home" style="display:grid;grid-template-columns:1fr 72px 1fr 72px 1fr;gap:8px;min-height:0"><figure class="photo-tile"><img src="media/m05-wish-home.jpg" alt="A tidy living room"><div class="cap"><b>The wish</b><span>a household that runs itself</span></div></figure><i class="icon icon-arrow" style="width:64px;height:64px;color:var(--context-foreground);align-self:center;justify-self:center"></i><div class="field field-magenta" style="border-radius:22px;display:grid;place-items:center;align-content:center;gap:28px;padding:30px;color:var(--primary-foreground);text-align:center"><span style="font-size:44px;font-weight:800">The interface</span><span style="display:block;padding:24px 34px;border-radius:999px;background:var(--background);color:var(--foreground);font-size:34px;font-weight:800">Clean my flat</span><span style="font-size:30px">one button, nothing else</span></div><i class="icon icon-arrow" style="width:64px;height:64px;color:var(--context-foreground);align-self:center;justify-self:center"></i><figure class="photo-tile"><img src="media/m05-wish-cleaner.jpg" alt="Hands cleaning a window"><div class="cap"><b>The magic, faked</b><span>a cleaner booked by hand, not a robot</span></div></figure></div><div data-when="w=space" style="display:grid;grid-template-columns:1fr 72px 1fr 72px 1fr;gap:8px;min-height:0"><figure class="photo-tile"><img src="media/m05-wish-rocket.jpg" alt="A rocket lifting off from its launch pad"><div class="cap"><b>The wish</b><span>your satellite in orbit</span></div></figure><i class="icon icon-arrow" style="width:64px;height:64px;color:var(--context-foreground);align-self:center;justify-self:center"></i><div class="field field-magenta" style="border-radius:22px;display:grid;place-items:center;align-content:center;gap:28px;padding:30px;color:var(--primary-foreground);text-align:center"><span style="font-size:44px;font-weight:800">The interface</span><span style="display:block;padding:24px 34px;border-radius:999px;background:var(--background);color:var(--foreground);font-size:34px;font-weight:800">Book a launch</span><span style="font-size:30px">one button, nothing else</span></div><i class="icon icon-arrow" style="width:64px;height:64px;color:var(--context-foreground);align-self:center;justify-self:center"></i><figure class="photo-tile"><img src="media/m05-wish-broker.jpg" alt="A person at a desk on the phone with a laptop"><div class="cap"><b>The magic, faked</b><span>a broker who books a slot on someone else's rocket</span></div></figure></div></div>
-  <footer class="prov" data-kind="Illustrative">Made-up ventures. Photos on Pixabay: t_watanabe, ClickerHappy, 12019, scholty1970, ErikaWittlieb, 19934763, WikiImages, Firmbee.</footer>
+  <footer class="prov" data-kind="Illustrative">Made-up ventures. Photos on Pixabay: <a class="cite" href="https://pixabay.com/photos/pedestrian-heaven-holiday-city-3941624/">t_watanabe</a>, <a class="cite" href="https://pixabay.com/photos/courier-night-panning-warsaw-1214227/">ClickerHappy</a>, <a class="cite" href="https://pixabay.com/photos/hong-kong-city-traffic-lights-1990268/">12019</a>, <a class="cite" href="https://pixabay.com/photos/taxi-passengers-city-automobile-4048056/">scholty1970</a>, <a class="cite" href="https://pixabay.com/photos/living-room-chair-sofa-couch-home-2155376/">ErikaWittlieb</a>, <a class="cite" href="https://pixabay.com/photos/blinds-hands-cleaning-female-clean-5928692/">19934763</a>, <a class="cite" href="https://pixabay.com/photos/rocket-launch-rocket-take-off-67643/">WikiImages</a>, <a class="cite" href="https://pixabay.com/photos/office-notes-notepad-entrepreneur-620817/">Firmbee</a>.</footer>
   </section>
 
 <section class="slide" data-archetype="claim" data-chapter="Cut it: the killer use case, the rest by hand" data-gist="Customers don&#x27;t care how">
@@ -2921,7 +3014,7 @@ Transcripts or notes, names swapped, plus the team's Pain Map and Interview Log 
     </div>
     <p style="margin:0;padding:14px 26px;border-radius:14px;background:var(--sticky);font-size:30px;font-weight:700">Some versions matched or beat handwriting and dictation, on first use</p>
   </div>
-  <footer class="prov" data-kind="Research"><a class="cite" href="https://doi.org/10.1145/2163.358100">Gould, Conti &amp; Hovanyecz (1983). Composing letters with a simulated listening typewriter.</a> <i>CACM</i>, 26(4). Photos: janeb13, Wounds_and_Cracks, by_mema on Pixabay.</footer>
+  <footer class="prov" data-kind="Research"><a class="cite" href="https://doi.org/10.1145/2163.358100">Gould, Conti &amp; Hovanyecz (1983). Composing letters with a simulated listening typewriter.</a> <i>CACM</i>, 26(4). Photos: <a class="cite" href="https://pixabay.com/photos/computer-pc-workplace-home-office-1185626/">janeb13</a>, <a class="cite" href="https://pixabay.com/photos/theater-curtain-stage-red-event-432045/">Wounds_and_Cracks</a>, <a class="cite" href="https://pixabay.com/photos/typewriter-secretary-write-machine-3641865/">by_mema</a> on Pixabay.</footer>
   </section>
 
 <section id="m05-mvp-opens-a-wallet" class="slide" data-archetype="quote" data-variant="field" data-chapter="Cut it: the killer use case, the rest by hand" data-gist="MVP definition" data-big="revenue">
@@ -3036,15 +3129,15 @@ Transcripts or notes, names swapped, plus the team's Pain Map and Interview Log 
   </section>
 
 <section class="slide" data-archetype="tool" data-chapter="Show it: a click dummy people try" data-gist="Builder tools">
-  <div class="tool">
-    <figure class="shot"><div class="bar"><i></i><i></i><i></i></div><img src="media/quacksync-step-3.png" data-dpr="1" alt="QuackSync page built in Lovable: Your best ideas happen in the shower"></figure>
+  <div class="tool" style="grid-template-columns:720px 1fr;gap:56px">
+    <figure class="shot"><div class="bar"><i></i><i></i><i></i></div><img src="media/quacksync-step-3-left.png" data-dpr="1" alt="QuackSync page built in Lovable: Your best ideas happen in the shower"></figure>
     <div>
-      <span class="label">Tools · as of October 2026</span>
+      <span class="label">Tools · October to December 2026</span>
       <h2 class="title">Any builder works. <span class="mark">Pick one</span></h2>
-      <ul style="list-style:none;margin:24px 0 0;padding:0;display:grid;gap:16px"><li style="display:grid;gap:6px"><a class="chip" style="justify-self:start;display:inline-flex;align-items:center;gap:10px;font-size:28px;font-weight:700" href="https://lovable.dev">Lovable</a><span style="font-size:26px">5 free credits a day</span></li><li style="display:grid;gap:6px"><a class="chip" style="justify-self:start;display:inline-flex;align-items:center;gap:10px;font-size:28px;font-weight:700" href="https://www.figma.com/make/"><img src="data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjRjI0RTFFIiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+RmlnbWE8L3RpdGxlPjxwYXRoIGQ9Ik0xNS44NTIgOC45ODFoLTQuNTg4VjBoNC41ODhjMi40NzYgMCA0LjQ5IDIuMDE0IDQuNDkgNC40OXMtMi4wMTQgNC40OTEtNC40OSA0LjQ5MXpNMTIuNzM1IDcuNTFoMy4xMTdjMS42NjUgMCAzLjAxOS0xLjM1NSAzLjAxOS0zLjAxOXMtMS4zNTUtMy4wMTktMy4wMTktMy4wMTloLTMuMTE3VjcuNTF6bTAgMS40NzFIOC4xNDhjLTIuNDc2IDAtNC40OS0yLjAxNC00LjQ5LTQuNDlTNS42NzIgMCA4LjE0OCAwaDQuNTg4djguOTgxem0tNC41ODctNy41MWMtMS42NjUgMC0zLjAxOSAxLjM1NS0zLjAxOSAzLjAxOXMxLjM1NCAzLjAyIDMuMDE5IDMuMDJoMy4xMTdWMS40NzFIOC4xNDh6bTQuNTg3IDE1LjAxOUg4LjE0OGMtMi40NzYgMC00LjQ5LTIuMDE0LTQuNDktNC40OXMyLjAxNC00LjQ5IDQuNDktNC40OWg0LjU4OHY4Ljk4ek04LjE0OCA4Ljk4MWMtMS42NjUgMC0zLjAxOSAxLjM1NS0zLjAxOSAzLjAxOXMxLjM1NSAzLjAxOSAzLjAxOSAzLjAxOWgzLjExN1Y4Ljk4MUg4LjE0OHpNOC4xNzIgMjRjLTIuNDg5IDAtNC41MTUtMi4wMTQtNC41MTUtNC40OXMyLjAxNC00LjQ5IDQuNDktNC40OWg0LjU4OHY0LjQ0MWMwIDIuNTAzLTIuMDQ3IDQuNTM5LTQuNTYzIDQuNTM5em0tLjAyNC03LjUxYTMuMDIzIDMuMDIzIDAgMCAwLTMuMDE5IDMuMDE5YzAgMS42NjUgMS4zNjUgMy4wMTkgMy4wNDQgMy4wMTkgMS43MDUgMCAzLjA5My0xLjM3NiAzLjA5My0zLjA2OHYtMi45N0g4LjE0OHptNy43MDQgMGgtLjA5OGMtMi40NzYgMC00LjQ5LTIuMDE0LTQuNDktNC40OXMyLjAxNC00LjQ5IDQuNDktNC40OWguMDk4YzIuNDc2IDAgNC40OSAyLjAxNCA0LjQ5IDQuNDlzLTIuMDE0IDQuNDktNC40OSA0LjQ5em0tLjA5Ny03LjUwOWMtMS42NjUgMC0zLjAxOSAxLjM1NS0zLjAxOSAzLjAxOXMxLjM1NSAzLjAxOSAzLjAxOSAzLjAxOWguMDk4YzEuNjY1IDAgMy4wMTktMS4zNTUgMy4wMTktMy4wMTlzLTEuMzU1LTMuMDE5LTMuMDE5LTMuMDE5aC0uMDk4eiIvPjwvc3ZnPg==" alt="" style="height:30px;width:auto">Figma Make</a><span style="font-size:26px">500 AI credits a month free</span></li><li style="display:grid;gap:6px"><a class="chip" style="justify-self:start;display:inline-flex;align-items:center;gap:10px;font-size:28px;font-weight:700" href="https://replit.com"><img src="data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjRjI2MjA3IiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+UmVwbGl0PC90aXRsZT48cGF0aCBkPSJNMiAxLjVBMS41IDEuNSAwIDAgMSAzLjUgMGg3QTEuNSAxLjUgMCAwIDEgMTIgMS41VjhIMy41QTEuNSAxLjUgMCAwIDEgMiA2LjVaTTEyIDhoOC41QTEuNSAxLjUgMCAwIDEgMjIgOS41djVhMS41IDEuNSAwIDAgMS0xLjUgMS41SDEyWk0yIDE3LjVBMS41IDEuNSAwIDAgMSAzLjUgMTZIMTJ2Ni41YTEuNSAxLjUgMCAwIDEtMS41IDEuNWgtN0ExLjUgMS41IDAgMCAxIDIgMjIuNVoiLz48L3N2Zz4=" alt="" style="height:30px;width:auto">Replit</a><span style="font-size:26px">1 free app, offline after 30 days</span></li><li style="display:grid;gap:6px"><a class="chip" style="justify-self:start;display:inline-flex;align-items:center;gap:10px;font-size:28px;font-weight:700" href="https://www.framer.com/ai/"><img src="data:image/svg+xml;base64,PHN2ZyByb2xlPSJpbWciIGZpbGw9IiMwMDU1RkYiIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+RnJhbWVyPC90aXRsZT48cGF0aCBkPSJNNCAwaDE2djhoLTh6TTQgOGg4bDggOEg0ek00IDE2aDh2OHoiLz48L3N2Zz4=" alt="" style="height:30px;width:auto">Framer</a><span style="font-size:26px">500 AI credits to try</span></li></ul>
+      <div style="display:grid;grid-template-columns:22px 1fr;column-gap:22px;margin-top:22px"><div aria-hidden="true" style="grid-row:1 / span 3;background:var(--context);clip-path:polygon(0 0,100% 0,100% calc(100% - 22px),50% 100%,0 calc(100% - 22px))"></div><span style="font-size:24px;font-weight:700;color:var(--muted-foreground)">Fast and simple</span><ul style="list-style:none;margin:12px 0;padding:0;display:grid;gap:14px"><li style="display:grid;grid-template-columns:288px 1fr;column-gap:14px;align-items:center"><a class="chip" style="justify-self:start;display:inline-flex;align-items:center;gap:10px;font-size:28px;font-weight:700" href="https://lovable.dev">Lovable</a><span style="font-size:24px;line-height:1.25">5 free credits a day</span></li><li style="display:grid;grid-template-columns:288px 1fr;column-gap:14px;align-items:center"><a class="chip" style="justify-self:start;display:inline-flex;align-items:center;gap:10px;font-size:28px;font-weight:700" href="https://www.figma.com/make/"><img src="data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjRjI0RTFFIiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+RmlnbWE8L3RpdGxlPjxwYXRoIGQ9Ik0xNS44NTIgOC45ODFoLTQuNTg4VjBoNC41ODhjMi40NzYgMCA0LjQ5IDIuMDE0IDQuNDkgNC40OXMtMi4wMTQgNC40OTEtNC40OSA0LjQ5MXpNMTIuNzM1IDcuNTFoMy4xMTdjMS42NjUgMCAzLjAxOS0xLjM1NSAzLjAxOS0zLjAxOXMtMS4zNTUtMy4wMTktMy4wMTktMy4wMTloLTMuMTE3VjcuNTF6bTAgMS40NzFIOC4xNDhjLTIuNDc2IDAtNC40OS0yLjAxNC00LjQ5LTQuNDlTNS42NzIgMCA4LjE0OCAwaDQuNTg4djguOTgxem0tNC41ODctNy41MWMtMS42NjUgMC0zLjAxOSAxLjM1NS0zLjAxOSAzLjAxOXMxLjM1NCAzLjAyIDMuMDE5IDMuMDJoMy4xMTdWMS40NzFIOC4xNDh6bTQuNTg3IDE1LjAxOUg4LjE0OGMtMi40NzYgMC00LjQ5LTIuMDE0LTQuNDktNC40OXMyLjAxNC00LjQ5IDQuNDktNC40OWg0LjU4OHY4Ljk4ek04LjE0OCA4Ljk4MWMtMS42NjUgMC0zLjAxOSAxLjM1NS0zLjAxOSAzLjAxOXMxLjM1NSAzLjAxOSAzLjAxOSAzLjAxOWgzLjExN1Y4Ljk4MUg4LjE0OHpNOC4xNzIgMjRjLTIuNDg5IDAtNC41MTUtMi4wMTQtNC41MTUtNC40OXMyLjAxNC00LjQ5IDQuNDktNC40OWg0LjU4OHY0LjQ0MWMwIDIuNTAzLTIuMDQ3IDQuNTM5LTQuNTYzIDQuNTM5em0tLjAyNC03LjUxYTMuMDIzIDMuMDIzIDAgMCAwLTMuMDE5IDMuMDE5YzAgMS42NjUgMS4zNjUgMy4wMTkgMy4wNDQgMy4wMTkgMS43MDUgMCAzLjA5My0xLjM3NiAzLjA5My0zLjA2OHYtMi45N0g4LjE0OHptNy43MDQgMGgtLjA5OGMtMi40NzYgMC00LjQ5LTIuMDE0LTQuNDktNC40OXMyLjAxNC00LjQ5IDQuNDktNC40OWguMDk4YzIuNDc2IDAgNC40OSAyLjAxNCA0LjQ5IDQuNDlzLTIuMDE0IDQuNDktNC40OSA0LjQ5em0tLjA5Ny03LjUwOWMtMS42NjUgMC0zLjAxOSAxLjM1NS0zLjAxOSAzLjAxOXMxLjM1NSAzLjAxOSAzLjAxOSAzLjAxOWguMDk4YzEuNjY1IDAgMy4wMTktMS4zNTUgMy4wMTktMy4wMTlzLTEuMzU1LTMuMDE5LTMuMDE5LTMuMDE5aC0uMDk4eiIvPjwvc3ZnPg==" alt="" style="height:30px;width:auto">Figma Make</a><span style="font-size:24px;line-height:1.25">500 AI credits a month free</span></li><li style="display:grid;grid-template-columns:288px 1fr;column-gap:14px;align-items:center"><a class="chip" style="justify-self:start;display:inline-flex;align-items:center;gap:10px;font-size:28px;font-weight:700" href="https://replit.com"><img src="data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjRjI2MjA3IiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+UmVwbGl0PC90aXRsZT48cGF0aCBkPSJNMiAxLjVBMS41IDEuNSAwIDAgMSAzLjUgMGg3QTEuNSAxLjUgMCAwIDEgMTIgMS41VjhIMy41QTEuNSAxLjUgMCAwIDEgMiA2LjVaTTEyIDhoOC41QTEuNSAxLjUgMCAwIDEgMjIgOS41djVhMS41IDEuNSAwIDAgMS0xLjUgMS41SDEyWk0yIDE3LjVBMS41IDEuNSAwIDAgMSAzLjUgMTZIMTJ2Ni41YTEuNSAxLjUgMCAwIDEtMS41IDEuNWgtN0ExLjUgMS41IDAgMCAxIDIgMjIuNVoiLz48L3N2Zz4=" alt="" style="height:30px;width:auto">Replit</a><span style="font-size:24px;line-height:1.25">1 free app, offline after 30 days</span></li><li style="display:grid;grid-template-columns:288px 1fr;column-gap:14px;align-items:center"><a class="chip" style="justify-self:start;display:inline-flex;align-items:center;gap:10px;font-size:28px;font-weight:700" href="https://claude.com/product/claude-code"><img src="data:image/svg+xml;base64,PHN2ZyByb2xlPSJpbWciIGZpbGw9IiNEOTc3NTciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+Q2xhdWRlPC90aXRsZT48cGF0aCBkPSJtNC43MTQ0IDE1Ljk1NTUgNC43MTc0LTIuNjQ3MS4wNzktLjIzMDctLjA3OS0uMTI3NWgtLjIzMDdsLS43ODkzLS4wNDg2LTIuNjk1Ni0uMDcyOS0yLjMzNzUtLjA5NzEtMi4yNjQ2LS4xMjE0LS41NzA3LS4xMjE1LS41MzQzLS43MDQyLjA1NDYtLjM1MjIuNDc5Ny0uMzIxOC42ODYuMDYwOCAxLjUxNzkuMTAzMiAyLjI3NjcuMTU3OCAxLjY1MTQuMDk3MiAyLjQ0NjguMjU1aC4zODg2bC4wNTQ2LS4xNTc5LS4xMzM2LS4wOTcxLS4xMDMyLS4wOTcyTDYuOTczIDkuODM1NmwtMi41NS0xLjY4NzktMS4zMzU2LS45NzE0LS43MjI1LS40OTE4LS4zNjQzLS40NjE0LS4xNTc4LTEuMDA3OC42NTU3LS43MjI1Ljg4MDMuMDYwNy4yMjQ2LjA2MDcuODkyNS42ODYgMS45MDY0IDEuNDc1NCAyLjQ4OTMgMS44MzM2LjM2NDMuMzAzNS4xNDU3LS4xMDMyLjAxODItLjA3MjgtLjE2NC0uMjczMy0xLjM1MzktMi40NDY3LTEuNDQ1LTIuNDg5My0uNjQzNS0xLjAzMi0uMTctLjYxOTRjLS4wNjA3LS4yNTUtLjEwMzItLjQ2NzQtLjEwMzItLjcyODVMNi4yODcuMTMzNSA2LjY5OTcgMGwuOTk1Ny4xMzM2LjQxOS4zNjQyLjYxOTIgMS40MTQ3IDEuMDAxOCAyLjIyODIgMS41NTQzIDMuMDI5Ni40NTUzLjg5ODUuMjQyOS44MzE4LjA5MS4yNTVoLjE1Nzl2LS4xNDU3bC4xMjc1LTEuNzA2LjIzNjgtMi4wOTQ3LjIzMDctMi42OTU3LjA3ODktLjc1ODkuMzc2NC0uOTEwNy43NDY4LS40OTE4LjU4MjguMjc5My40Nzk3LjY4Ni0uMDY2OC40NDMzLS4yODUzIDEuODUxNy0uNTU4NiAyLjkwMjEtLjM2NDMgMS45NDI5aC4yMTI1bC4yNDI5LS4yNDI5Ljk4MzUtMS4zMDUzIDEuNjUxNC0yLjA2NDMuNzI4Ni0uODE5Ni44NS0uOTA0Ni41NDY0LS40MzExaDEuMDMyMWwuNzU5IDEuMTI5My0uMzQgMS4xNjU3LTEuMDYyNSAxLjM0NzgtLjg4MDQgMS4xNDE0LTEuMjYyOCAxLjctLjc4OTMgMS4zNi4wNzI5LjEwOTMuMTg4Mi0uMDE4MyAyLjg1MzUtLjYwNyAxLjU0MjEtLjI3OTQgMS44Mzk2LS4zMTU3LjgzMTguMzg4Ni4wOTEuMzk0Ni0uMzI3OC44MDc1LTEuOTY3LjQ4NTctMi4zMDcyLjQ2MTQtMy40MzY0LjgxMzYtLjA0MjUuMDMwNC4wNDg2LjA2MDcgMS41NDgyLjE0NTcuNjYxOC4wMzY0aDEuNjIxbDMuMDE3NS4yMjQ3Ljc4OTIuNTIyLjQ3MzYuNjM3Ni0uMDc5LjQ4NTctMS4yMTQyLjYxOTMtMS42MzkzLS4zODg2LTMuODI1LS45MTA3LTEuMzExMy0uMzI3OWgtLjE4MjJ2LjEwOTNsMS4wOTI5IDEuMDY4NiAyLjAwMzUgMS44MDkyIDIuNTA3NSAyLjMzMTQuMTI3NS41NzY4LS4zMjE4LjQ1NTQtLjM0LS4wNDg2LTIuMjAzOS0xLjY1NzUtLjg1LS43NDY4LTEuOTI0Ni0xLjYyMWgtLjEyNzV2LjE3bC40NDMyLjY0OTYgMi4zNDM2IDMuNTIxNC4xMjE0IDEuMDgwNy0uMTcuMzUyMS0uNjA3MS4yMTI1LS42Njc5LS4xMjE0LTEuMzcyMS0xLjkyNDZMMTQuMzggMTcuOTU5bC0xLjE0MTQtMS45NDI4LS4xMzk3LjA3OS0uNjc0IDcuMjU1Mi0uMzE1Ni4zNzAzLS43Mjg2LjI3OTMtLjYwNzEtLjQ2MTQtLjMyMTgtLjc0NjguMzIxOC0xLjQ3NTMuMzg4Ni0xLjkyNDYuMzE1Ny0xLjUzLjI4NTMtMS45MDA0LjE3LS42MzE0LS4wMTIxLS4wNDI1LS4xMzk3LjAxODItMS40MzI4IDEuOTY3Mi0yLjE3OTYgMi45NDQ2LTEuNzI0MyAxLjg0NTYtLjQxMjguMTY0LS43MTY0LS4zNzA0LjA2NjctLjY2MTguNDAwOC0uNTg4OSAyLjM4Ni0zLjAzNTcgMS40Mzg5LTEuODgyLjkyOS0xLjA4NjgtLjAwNjItLjE1NzloLS4wNTQ2bC02LjMzODUgNC4xMTY0LTEuMTI5My4xNDU3LS40ODU3LS40NTU0LjA2MDgtLjc0NjcuMjMwNy0uMjQyOSAxLjkwNjQtMS4zMTE0WiIvPjwvc3ZnPg==" alt="" style="height:30px;width:auto">Claude Code</a><span style="font-size:24px;line-height:1.25">Describe it, the agent builds and deploys it<br>Pro plan, $20 a month</span></li><li style="display:grid;grid-template-columns:288px 1fr;column-gap:14px;align-items:center"><a class="chip" style="justify-self:start;display:inline-flex;align-items:center;gap:10px;font-size:28px;font-weight:700" href="https://www.framer.com/ai/"><img src="data:image/svg+xml;base64,PHN2ZyByb2xlPSJpbWciIGZpbGw9IiMwMDU1RkYiIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+RnJhbWVyPC90aXRsZT48cGF0aCBkPSJNNCAwaDE2djhoLTh6TTQgOGg4bDggOEg0ek00IDE2aDh2OHoiLz48L3N2Zz4=" alt="" style="height:30px;width:auto">Framer</a><span style="font-size:24px;line-height:1.25">Precise, more to learn<br>500 AI credits to try</span></li></ul><span style="font-size:24px;font-weight:700;color:var(--muted-foreground)">Precise and complex</span></div>
     </div>
   </div>
-  <footer class="prov" data-kind="Data">Vendor pricing pages, opened 19 October 2026. <a class="cite" href="https://www.ycombinator.com/library/MN-how-to-get-the-most-out-of-vibe-coding">Blomfield, T. (2025). How to get the most out of vibe coding. Y Combinator.</a> Logos are trademarks of their owners. QuackSync in Lovable, 23 June 2026, cropped.</footer>
+  <footer class="prov" data-kind="Data">Vendor pricing pages, opened 19 October 2026. <a class="cite" href="https://claude.com/pricing">Claude pricing, opened 15 December 2026.</a> <a class="cite" href="https://www.ycombinator.com/library/MN-how-to-get-the-most-out-of-vibe-coding">Blomfield, T. (2025). How to get the most out of vibe coding. Y Combinator.</a> Logos are trademarks of their owners. QuackSync in Lovable, 23 June 2026, cropped.</footer>
   </section>
 
 
@@ -3098,7 +3191,7 @@ Transcripts or notes, names swapped, plus the team's Pain Map and Interview Log 
     </div>
     <figure class="tip-see"><img src="media/m05-two-at-laptop.jpg" alt="Two people at a table with a laptop and notes" style="height:540px"></figure>
   </div>
-  <footer class="prov" data-kind="Framework">Course framework 01, The Mom Test, after <a class="cite" href="https://www.momtestbook.com/">Fitzpatrick, R. (2013).</a> Photo: StartupStockPhotos on Pixabay.</footer>
+  <footer class="prov" data-kind="Framework">Course framework 01, The Mom Test, after <a class="cite" href="https://www.momtestbook.com/">Fitzpatrick, R. (2013).</a> Photo: <a class="cite" href="https://pixabay.com/photos/startup-meeting-brainstorming-594090/">StartupStockPhotos</a> on Pixabay.</footer>
   </section>
 
 <section id="m05-end-with-an-ask" class="slide" data-archetype="tip" data-anchor="evidence-pyramid" data-anchor-part="mockup" data-chapter="Show it: a click dummy people try" data-gist="Demo tip 3: ask" data-big="revenue">
@@ -3143,7 +3236,7 @@ Transcripts or notes, names swapped, plus the team's Pain Map and Interview Log 
     <div style="padding:12px 26px;border-radius:14px;background:var(--primary);color:var(--primary-foreground);font-size:32px;font-weight:800;text-align:center">Both find substantially the same usability problems</div>
     <div style="padding:12px 26px;border-radius:14px;background:var(--sticky);font-size:30px;font-weight:700">But rough prototypes mislead on task times and looks. Test whether people want it with the ask</div>
   </div>
-  <footer class="prov" data-kind="Research"><a class="cite" href="https://doi.org/10.1177/154193120204600513">Walker, Takayama &amp; Landay (2002).</a> <a class="cite" href="https://doi.org/10.1145/238386.238516">Virzi, Sokolov &amp; Karis (1996).</a> <a class="cite" href="https://doi.org/10.1016/j.apergo.2008.06.006">Sauer &amp; Sonderegger (2009). <i>Applied Ergonomics</i></a>, 40(4), 60 participants. Photo: Pexels on Pixabay.</footer>
+  <footer class="prov" data-kind="Research"><a class="cite" href="https://doi.org/10.1177/154193120204600513">Walker, Takayama &amp; Landay (2002).</a> <a class="cite" href="https://doi.org/10.1145/238386.238516">Virzi, Sokolov &amp; Karis (1996).</a> <a class="cite" href="https://doi.org/10.1016/j.apergo.2008.06.006">Sauer &amp; Sonderegger (2009). <i>Applied Ergonomics</i></a>, 40(4), 60 participants. Photo: <a class="cite" href="https://pixabay.com/photos/blur-close-up-design-designer-1867746/">Pexels</a> on Pixabay.</footer>
   </section>
 
 <section id="m05-demo-analytics" class="slide" data-archetype="demo" data-variant="step" data-chapter="Show it: a click dummy people try" data-gist="Demo analytics">
@@ -3194,7 +3287,7 @@ Transcripts or notes, names swapped, plus the team's Pain Map and Interview Log 
       <p data-when="p=25" data-let="p=25%" style="margin:0;font-size:32px;font-weight:800">So-so passes <span data-calc="100*(1-(1-p)**7-7*p*(1-p)**6)">56</span> times in 100, a coin toss. Seven demos cannot tell.</p>
       <p data-when="p=40" data-let="p=40%" style="margin:0;font-size:32px;font-weight:800">A winner passes <span data-calc="100*(1-(1-p)**7-7*p*(1-p)**6)">84</span> times in 100. <span data-calc="100*(1-(1-(1-p)**7-7*p*(1-p)**6))">16</span> times you bin a winner.</p>
     </div>
-    <div class="derive" data-let="p=10%"><span class="derive-label">The maths</span><div class="derive-body"><div class="derive-col"><p class="derive-rule">pass = 1 − nobody accepts − exactly one accepts</p><p class="derive-calc">At <span data-calc="p">10%</span>: 1 − <span data-calc="(1-p)**7">0.478</span> − <span data-calc="7*p*(1-p)**6">0.372</span> = <b data-calc="1-(1-p)**7-7*p*(1-p)**6">15%</b></p></div><div class="derive-col" data-let="q=40%"><p class="derive-rule">A winner can open badly too</p><p class="derive-calc">0 of its first 3 at <span data-calc="q">40%</span>: <span data-calc="1-q">0.6</span><sup data-calc="3">3</sup> = <b data-calc="(1-q)**3">22%</b></p></div></div><a class="derive-link" href="#m05-derive-small-line">Full derivation <i class="icon icon-arrow" aria-hidden="true"></i></a></div>
+    <div class="derive" data-let="p=10%" style="grid-template-columns:auto minmax(0,1fr);column-gap:28px;row-gap:4px"><span class="derive-label">The maths</span><div class="derive-body" style="grid-row:span 2"><div class="eq"><span class="t"><b>1</b><i>every outcome</i></span><span class="op">−</span><span class="t"><b data-calc="(1-p)**7">0.478</b><i>nobody accepts</i></span><span class="op">−</span><span class="t"><b data-calc="7*p*(1-p)**6">0.372</b><i>exactly one yes</i></span><span class="op">=</span><span class="t res"><b data-calc="1-(1-p)**7-7*p*(1-p)**6">15%</b><i>a dud passes</i></span></div><div class="eq beside" data-let="q=40%"><span class="t"><b><span data-calc="1-q">0.6</span>³</b><i>a winner's 3 noes</i></span><span class="op">=</span><span class="t res"><b data-calc="(1-q)**3">22%</b><i>looks dead</i></span></div></div><a class="derive-link" href="#m05-derive-small-line">Full derivation <i class="icon icon-arrow" aria-hidden="true"></i></a></div>
   </div>
   <footer class="prov" data-kind="Framework">Binomial odds of at least 2 accepted asks in 7 independent demos. The shares of your segment who would accept are made up.</footer>
   </section>
@@ -3397,7 +3490,7 @@ The Interview Log, one row per demo, with the six optional demo columns at the e
 </div></div></div>
     </div></div>
   </div>
-  <footer class="prov" data-kind="Illustrative">Your Interview Log, filled in for the workshop's made-up team. Names made up. Screen prototyped for this course. Skill in full: <a href="https://github.com/BaNburger/AmbitiousEntrepreneurship/blob/main/frameworks/07_10x_Test.md#skill-log-demo">Framework 07</a>. Logos are trademarks of their owners.</footer>
+  <footer class="prov" data-kind="Illustrative"><a class="cite" href="https://github.com/BaNburger/AmbitiousEntrepreneurship/blob/main/frameworks/01_Mom_Test.md#your-records">Your Interview Log</a>, filled in for the workshop's made-up team. Names made up. Screen prototyped for this course. Skill in full: <a href="https://github.com/BaNburger/AmbitiousEntrepreneurship/blob/main/frameworks/07_10x_Test.md#skill-log-demo">Framework 07</a>. Logos are trademarks of their owners.</footer>
   </section>
 
 <section id="m05-homework-good-and-weak" class="slide" data-archetype="table" data-chapter="Wrap-up and check-out" data-gist="Homework: good vs. weak">
@@ -3445,7 +3538,7 @@ The Interview Log, one row per demo, with the six optional demo columns at the e
   <div class="head"><span class="label">References · 3 of 3</span><h2 class="title">Sources in this deck</h2></div>
   <div class="content">
     <ol class="refs">
-      <li><a class="cite" href="https://theleanstartup.com/principles">Ries, E. (2011). <i>The Lean Startup</i>. Crown Business.</a></li>
+      <li><a class="cite" href="https://www.penguinrandomhouse.com/books/210088/the-lean-startup-by-eric-ries/">Ries, E. (2011). <i>The Lean Startup</i>. Crown Business.</a></li>
       <li><a class="cite" href="https://www.nngroup.com/articles/synthetic-users/">Rosala, M., &amp; Moran, K. (2024). Synthetic users: If, when, and how to use AI-generated "research". Nielsen Norman Group.</a></li>
       <li><a class="cite" href="https://doi.org/10.1007/bf00055564">Samuelson, W., &amp; Zeckhauser, R. (1988). Status quo bias in decision making. <i>Journal of Risk and Uncertainty</i>, 1(1), 7–59.</a></li>
       <li><a class="cite" href="https://doi.org/10.1016/j.apergo.2008.06.006">Sauer, J., &amp; Sonderegger, A. (2009). The influence of prototype fidelity and aesthetics of design in usability tests. <i>Applied Ergonomics</i>, 40(4), 670–677.</a></li>
@@ -3494,7 +3587,7 @@ The Interview Log, one row per demo, with the six optional demo columns at the e
     <figure class="photo-tile" style="height:100%"><img src="media/m05-team-table.jpg" alt="A team around a table with laptops and sticky notes, seen from above"></figure>
   </div>
   <div class="timer" data-timer="25"></div>
-  <footer class="prov" data-kind="Bastian">Solution space (M05) workshop, approved 2026-10-19. Photo: geralt on Pixabay.</footer>
+  <footer class="prov" data-kind="Bastian">Solution space (M05) workshop, approved 2026-10-19. Photo: <a class="cite" href="https://pixabay.com/photos/eam-workshop-office-collaboration-10171012/">geralt</a> on Pixabay.</footer>
   </section>
 
 <section class="slide" data-archetype="workshop" data-chapter="Workshop: build a click dummy, book the demos" data-gist="Step 2: interface">
@@ -3519,7 +3612,7 @@ The Interview Log, one row per demo, with the six optional demo columns at the e
     <figure class="photo-tile" style="height:100%"><img src="media/m05-building.jpg" alt="Someone in a red sweater building on a laptop"></figure>
   </div>
   <div class="timer" data-timer="40"></div>
-  <footer class="prov" data-kind="Bastian">Solution space (M05) workshop, approved 2026-10-19. Photo: StartupStockPhotos on Pixabay.</footer>
+  <footer class="prov" data-kind="Bastian">Solution space (M05) workshop, approved 2026-10-19. Photo: <a class="cite" href="https://pixabay.com/photos/programming-developing-startup-593312/">StartupStockPhotos</a> on Pixabay.</footer>
   </section>
 
 <section class="slide" data-archetype="demo" data-variant="step" data-chapter="Workshop: build a click dummy, book the demos" data-gist="QuackSync step 1: pitch">
@@ -3616,7 +3709,7 @@ The Interview Log, one row per demo, with the six optional demo columns at the e
     <figure class="photo-tile" style="height:100%"><img src="media/m05-demo-call.jpg" alt="A smiling woman with a headset on a video call at her laptop"></figure>
   </div>
   <div class="timer" data-timer="25"></div>
-  <footer class="prov" data-kind="Bastian">Solution space (M05) workshop, approved 2026-10-19. Photo: MUSIC_AND_WALLPAPER on Pixabay.</footer>
+  <footer class="prov" data-kind="Bastian">Solution space (M05) workshop, approved 2026-10-19. Photo: <a class="cite" href="https://pixabay.com/photos/woman-headphones-computer-smile-10542985/">MUSIC_AND_WALLPAPER</a> on Pixabay.</footer>
   </section>
 
 <section class="slide" data-archetype="claim" data-chapter="Workshop: build a click dummy, book the demos" data-gist="Arrived empty-handed">
@@ -3628,7 +3721,7 @@ The Interview Log, one row per demo, with the six optional demo columns at the e
     <div class="sticky" style="font-size:40px;width:auto">No sign-ups? Work from your interviews, proof assumed. Switched segment? Post your dummy in the new segment's groups.</div>
     <figure class="photo-tile" style="height:560px"><img src="media/m05-notebook.jpg" alt="A person with a red notebook, writing"></figure>
   </div>
-  <footer class="prov" data-kind="Bastian">Solution space (M05) workshop, approved 2026-10-19. Photo: picjumbo_com on Pixabay.</footer>
+  <footer class="prov" data-kind="Bastian">Solution space (M05) workshop, approved 2026-10-19. Photo: <a class="cite" href="https://pixabay.com/photos/female-diary-journal-write-865110/">picjumbo_com</a> on Pixabay.</footer>
   </section>
 
 <section class="slide" data-archetype="mantra" data-variant="assignment" data-chapter="Workshop: build a click dummy, book the demos" data-gist="Homework: click dummies">
@@ -3664,7 +3757,7 @@ The Interview Log, one row per demo, with the six optional demo columns at the e
     <figure class="photo-tile"><img src="media/m05-bodyweight.jpg" alt="A man doing a bodyweight exercise, mountain climbers" style="object-position:40% 50%"><span class="co-chip" style="position:absolute;left:18px;top:18px">Freeletics</span></figure>
     <div class="field field-navy" style="border-radius:24px;padding:30px 30px;color:var(--primary-foreground);display:grid;gap:16px;grid-template-rows:auto 1fr auto"><span class="label" style="color:var(--primary-foreground)">Option 1</span><p style="font-size:42px;font-weight:800;line-height:1.15;margin:0">An <span style="color:var(--marker)">e-book</span> with the workouts</p><div data-tally="40" style="--tally-color:var(--primary);border-radius:12px;padding:14px 18px;font-size:28px;font-weight:700;text-align:center"><span style="color:var(--foreground)">Hands</span></div></div><div class="field field-purple" style="border-radius:24px;padding:30px 30px;color:var(--primary-foreground);display:grid;gap:16px;grid-template-rows:auto 1fr auto"><span class="label" style="color:var(--primary-foreground)">Option 2</span><p style="font-size:42px;font-weight:800;line-height:1.15;margin:0">The weekly parts at <span style="color:var(--marker)">€1.99</span> as they stand</p><div data-tally="40" style="--tally-color:var(--primary);border-radius:12px;padding:14px 18px;font-size:28px;font-weight:700;text-align:center"><span style="color:var(--foreground)">Hands</span></div></div><div class="field field-magenta" style="border-radius:24px;padding:30px 30px;color:var(--primary-foreground);display:grid;gap:16px;grid-template-rows:auto 1fr auto"><span class="label" style="color:var(--primary-foreground)">Option 3</span><p style="font-size:42px;font-weight:800;line-height:1.15;margin:0"><span style="color:var(--marker)">Nothing new</span> until the app</p><div data-tally="40" style="--tally-color:var(--primary);border-radius:12px;padding:14px 18px;font-size:28px;font-weight:700;text-align:center"><span style="color:var(--foreground)">Hands</span></div></div>
   </div>
-  <footer class="prov" data-kind="Data">Solution space (M05) case: Freeletics, "What Could Be Sold by Monday". Option 1 is the one a founder named. Options 2 and 3 were plainly available. Photo, not of the company: Keifit on Pixabay.</footer>
+  <footer class="prov" data-kind="Data">Solution space (M05) case: Freeletics, "What Could Be Sold by Monday". Option 1 is the one a founder named. Options 2 and 3 were plainly available. Photo, not of the company: <a class="cite" href="https://pixabay.com/photos/sport-fitness-exercise-pilates-1685972/">Keifit</a> on Pixabay.</footer>
   </section>
 
 <section class="slide" data-archetype="claim" data-chapter="Case discussion" data-gist="Freeletics timeline">
@@ -3673,7 +3766,7 @@ The Interview Log, one row per demo, with the six optional demo columns at the e
     <h2 class="title">Everything before one <span style="background:var(--marker);padding:0 0.12em;border-radius:6px">Thursday</span></h2>
   </div>
   <div class="content diagram"><svg viewBox="0 0 1640 400" role="img" aria-label="Freeletics timeline from early 2012 to a Thursday in April 2013" style="display:block;width:100%;height:auto"><path d="M0 230 L1640 230" style="stroke:var(--border);stroke-width:6"/><circle cx="90" cy="230" r="11" style="fill:var(--primary)"/><text x="90" y="150" text-anchor="middle" style="fill:var(--muted-foreground);font-size:24px;font-weight:600;font-family:Inter,sans-serif">Early 2012</text><text x="90" y="186" text-anchor="middle" style="fill:var(--foreground);font-size:26px;font-weight:800;font-family:Inter,sans-serif">Planning begins</text><circle cx="250" cy="230" r="11" style="fill:var(--primary)"/><text x="250" y="290" text-anchor="middle" style="fill:var(--muted-foreground);font-size:24px;font-weight:600;font-family:Inter,sans-serif">20 Nov 2012</text><text x="250" y="326" text-anchor="middle" style="fill:var(--foreground);font-size:26px;font-weight:800;font-family:Inter,sans-serif">First testimonial video</text><circle cx="410" cy="230" r="11" style="fill:var(--primary)"/><text x="410" y="150" text-anchor="middle" style="fill:var(--muted-foreground);font-size:24px;font-weight:600;font-family:Inter,sans-serif">30 Jan 2013</text><text x="410" y="186" text-anchor="middle" style="fill:var(--foreground);font-size:26px;font-weight:800;font-family:Inter,sans-serif">226,160 views</text><circle cx="570" cy="230" r="11" style="fill:var(--primary)"/><text x="570" y="290" text-anchor="middle" style="fill:var(--muted-foreground);font-size:24px;font-weight:600;font-family:Inter,sans-serif">8 Feb 2013</text><text x="570" y="326" text-anchor="middle" style="fill:var(--foreground);font-size:26px;font-weight:800;font-family:Inter,sans-serif">Second video</text><circle cx="730" cy="230" r="11" style="fill:var(--primary)"/><text x="730" y="150" text-anchor="middle" style="fill:var(--muted-foreground);font-size:24px;font-weight:600;font-family:Inter,sans-serif">8 to 19 Mar</text><text x="730" y="186" text-anchor="middle" style="fill:var(--foreground);font-size:26px;font-weight:800;font-family:Inter,sans-serif">Three guides created</text><circle cx="890" cy="230" r="11" style="fill:var(--primary)"/><text x="890" y="290" text-anchor="middle" style="fill:var(--muted-foreground);font-size:24px;font-weight:600;font-family:Inter,sans-serif">13 Mar</text><text x="890" y="326" text-anchor="middle" style="fill:var(--foreground);font-size:26px;font-weight:800;font-family:Inter,sans-serif">Fitness market figures</text><circle cx="1050" cy="230" r="11" style="fill:var(--primary)"/><text x="1050" y="150" text-anchor="middle" style="fill:var(--muted-foreground);font-size:24px;font-weight:600;font-family:Inter,sans-serif">23 Mar</text><text x="1050" y="186" text-anchor="middle" style="fill:var(--foreground);font-size:26px;font-weight:800;font-family:Inter,sans-serif">Offered at €1.99</text><circle cx="1210" cy="230" r="11" style="fill:var(--primary)"/><text x="1210" y="290" text-anchor="middle" style="fill:var(--muted-foreground);font-size:24px;font-weight:600;font-family:Inter,sans-serif">24 Mar</text><text x="1210" y="326" text-anchor="middle" style="fill:var(--foreground);font-size:26px;font-weight:800;font-family:Inter,sans-serif">Free package, free app</text><circle cx="1370" cy="230" r="11" style="fill:var(--primary)"/><text x="1370" y="150" text-anchor="middle" style="fill:var(--muted-foreground);font-size:24px;font-weight:600;font-family:Inter,sans-serif">29 Mar</text><text x="1370" y="186" text-anchor="middle" style="fill:var(--foreground);font-size:26px;font-weight:800;font-family:Inter,sans-serif">Jobs page, imprint</text><circle cx="1530" cy="230" r="16" style="fill:var(--key)"/><text x="1530" y="290" text-anchor="middle" style="fill:var(--muted-foreground);font-size:24px;font-weight:600;font-family:Inter,sans-serif">Thursday, April</text><text x="1530" y="326" text-anchor="middle" style="fill:var(--key);font-size:26px;font-weight:800;font-family:Inter,sans-serif">No money left</text></svg></div>
-  <footer class="prov" data-kind="Data">Solution space (M05) case: Freeletics, Exhibit 3. Nothing after April 2013.</footer>
+  <footer class="prov" data-kind="Data"><a class="cite" href="https://github.com/BaNburger/AmbitiousEntrepreneurship/blob/main/modules/05-solution-space/M05_Case_Freeletics.md#exhibit-3-freeletics-early-2012-to-april-2013">Solution space (M05) case: Freeletics, Exhibit 3. Nothing after April 2013.</a></footer>
   </section>
 
 <section class="slide" data-archetype="table" data-chapter="Case discussion" data-gist="Freeletics shop offer">
@@ -3682,7 +3775,7 @@ The Interview Log, one row per demo, with the six optional demo columns at the e
     <h2 class="title">What the shop offered, <span style="background:var(--marker);padding:0 0.12em;border-radius:6px">23 to 29 March</span> 2013</h2>
   </div>
   <div class="content"><table class="table" style="margin-top:0"><thead><tr><th style="padding:0 12px 10px">Page</th><th style="padding:0 12px 10px">Captured</th><th style="padding:0 12px 10px">What it offered</th><th style="padding:0 12px 10px">Price</th></tr></thead><tbody><tr><td style="padding:8px 12px;font-size:26px">Home page</td><td style="padding:8px 12px;font-size:26px">24 March</td><td style="padding:8px 12px;font-size:26px">A Basic Package of workouts for an email address</td><td style="padding:8px 12px;font-size:26px">Free</td></tr><tr class="is-hl"><td style="padding:8px 12px;font-size:26px">Product list</td><td style="padding:8px 12px;font-size:26px">23 and 29 March</td><td style="padding:8px 12px;font-size:26px">Cardio&Strength, Cardio and Strength Training Guide</td><td style="padding:8px 12px;font-size:26px">€1.99 each</td></tr><tr class="is-hl"><td style="padding:8px 12px;font-size:26px">Cardio&Strength guide</td><td style="padding:8px 12px;font-size:26px">24 March</td><td style="padding:8px 12px;font-size:26px">Part 1, workouts and schedules for one week, download link within 15 minutes</td><td style="padding:8px 12px;font-size:26px">€1.99 per part</td></tr><tr class="is-hl"><td style="padding:8px 12px;font-size:26px">Cardio guide</td><td style="padding:8px 12px;font-size:26px">28 and 29 March</td><td style="padding:8px 12px;font-size:26px">Parts 1 and 2</td><td style="padding:8px 12px;font-size:26px">€1.99 per part</td></tr><tr><td style="padding:8px 12px;font-size:26px">App</td><td style="padding:8px 12px;font-size:26px">24 March</td><td style="padding:8px 12px;font-size:26px">A free training app, linked to Apple's App Store</td><td style="padding:8px 12px;font-size:26px">Free</td></tr><tr><td style="padding:8px 12px;font-size:26px">Jobs</td><td style="padding:8px 12px;font-size:26px">29 March</td><td style="padding:8px 12px;font-size:26px">A call for mobile developers</td><td style="padding:8px 12px;font-size:26px"></td></tr></tbody></table></div>
-  <footer class="prov" data-kind="Data">Compiled by the case writer from Internet Archive captures of freeletics.myshopify.com, 23 to 29 March 2013 (case Exhibit 1, shortened).</footer>
+  <footer class="prov" data-kind="Data">Compiled by the case writer from <a class="cite" href="https://web.archive.org/web/20130323200757/http://freeletics.myshopify.com/collections/all">Internet Archive captures of freeletics.myshopify.com, 23 to 29 March 2013</a> (<a class="cite" href="https://github.com/BaNburger/AmbitiousEntrepreneurship/blob/main/modules/05-solution-space/M05_Case_Freeletics.md#exhibit-1-what-the-freeletics-shop-offered-23-to-29-march-2013">case Exhibit 1</a>, shortened).</footer>
   </section>
 
 <section class="slide" data-archetype="table" data-anchor="evidence-pyramid" data-anchor-part="mockup" data-chapter="Case discussion" data-gist="Freeletics competition">
@@ -3692,7 +3785,7 @@ The Interview Log, one row per demo, with the six optional demo columns at the e
     <p class="sub">And where could it be ten times better?</p>
   </div>
   <div class="content media-split" style="--media-w: 520px"><table class="table" style="margin-top:0"><thead><tr><th style="padding:0 14px 10px">German fitness market, end of 2012</th><th class="num" style="padding:0 14px 10px">Value</th></tr></thead><tbody><tr><td style="padding:10px 14px;font-size:28px">Members of fitness facilities, 2012</td><td class="num" style="padding:10px 14px;font-size:28px">7.9 million</td></tr><tr><td style="padding:10px 14px;font-size:28px">Fitness facilities</td><td class="num" style="padding:10px 14px;font-size:28px">7,566</td></tr><tr class="is-hl"><td style="padding:10px 14px;font-size:28px">Average membership fee, gross, 2012</td><td class="num" style="padding:10px 14px;font-size:28px">€45.42</td></tr><tr><td style="padding:10px 14px;font-size:28px">Industry revenue</td><td class="num" style="padding:10px 14px;font-size:28px">€3.8 billion</td></tr><tr><td style="padding:10px 14px;font-size:28px">Market share of chains</td><td class="num" style="padding:10px 14px;font-size:28px">47.2 percent</td></tr></tbody></table><figure class="photo-tile" style="height:480px"><img src="media/m05-gym.jpg" alt="An empty gym with machines"></figure></div>
-  <footer class="prov" data-kind="Data">DSSV and Deloitte, press release on "Der deutsche Fitnessmarkt 2013", 13 March 2013, translated by the case writer (case Exhibit 4, shortened). The fee's period is not stated, about €40 a month by the case writer's check. Photo: lewisgoodphotos on Pixabay.</footer>
+  <footer class="prov" data-kind="Data"><a class="cite" href="https://www.dssv.de/wp-content/uploads/2021/08/Pressemitteilung_Eckdaten_2013.pdf">DSSV and Deloitte, press release on "Der deutsche Fitnessmarkt 2013", 13 March 2013,</a> translated by the case writer (<a class="cite" href="https://github.com/BaNburger/AmbitiousEntrepreneurship/blob/main/modules/05-solution-space/M05_Case_Freeletics.md#exhibit-4-the-german-fitness-market-at-the-end-of-2012">case Exhibit 4</a>, shortened). The fee's period is not stated, about €40 a month by the case writer's check. Photo: <a class="cite" href="https://pixabay.com/photos/fitness-gym-active-workout-4998981/">lewisgoodphotos</a> on Pixabay.</footer>
   </section>
 
 <section class="slide" data-archetype="anchor" data-variant="wide" data-chapter="Case discussion" data-gist="Costly evidence">
@@ -3723,7 +3816,7 @@ The Interview Log, one row per demo, with the six optional demo columns at the e
     <figure class="photo-tile"><img src="media/m05-bodyweight.jpg" alt="A man doing a bodyweight exercise, mountain climbers" style="object-position:40% 50%"><span class="co-chip" style="position:absolute;left:18px;top:18px">Freeletics</span></figure>
     <div class="field field-navy" style="border-radius:24px;padding:30px 30px;color:var(--primary-foreground);display:grid;gap:16px;grid-template-rows:auto 1fr auto"><span class="label" style="color:var(--primary-foreground)">Option 1</span><p style="font-size:42px;font-weight:800;line-height:1.15;margin:0">An <span style="color:var(--marker)">e-book</span> with the workouts</p><div data-tally="40" style="--tally-color:var(--primary);border-radius:12px;padding:14px 18px;font-size:28px;font-weight:700;text-align:center"><span style="color:var(--foreground)">Hands</span></div></div><div class="field field-purple" style="border-radius:24px;padding:30px 30px;color:var(--primary-foreground);display:grid;gap:16px;grid-template-rows:auto 1fr auto"><span class="label" style="color:var(--primary-foreground)">Option 2</span><p style="font-size:42px;font-weight:800;line-height:1.15;margin:0">The weekly parts at <span style="color:var(--marker)">€1.99</span> as they stand</p><div data-tally="40" style="--tally-color:var(--primary);border-radius:12px;padding:14px 18px;font-size:28px;font-weight:700;text-align:center"><span style="color:var(--foreground)">Hands</span></div></div><div class="field field-magenta" style="border-radius:24px;padding:30px 30px;color:var(--primary-foreground);display:grid;gap:16px;grid-template-rows:auto 1fr auto"><span class="label" style="color:var(--primary-foreground)">Option 3</span><p style="font-size:42px;font-weight:800;line-height:1.15;margin:0"><span style="color:var(--marker)">Nothing new</span> until the app</p><div data-tally="40" style="--tally-color:var(--primary);border-radius:12px;padding:14px 18px;font-size:28px;font-weight:700;text-align:center"><span style="color:var(--foreground)">Hands</span></div></div>
   </div>
-  <footer class="prov" data-kind="Data">Solution space (M05) case: Freeletics, "What Could Be Sold by Monday". Option 1 is the one a founder named. Options 2 and 3 were plainly available. Photo, not of the company: Keifit on Pixabay.</footer>
+  <footer class="prov" data-kind="Data">Solution space (M05) case: Freeletics, "What Could Be Sold by Monday". Option 1 is the one a founder named. Options 2 and 3 were plainly available. Photo, not of the company: <a class="cite" href="https://pixabay.com/photos/sport-fitness-exercise-pilates-1685972/">Keifit</a> on Pixabay.</footer>
   </section>
 
 
@@ -3739,7 +3832,7 @@ The Interview Log, one row per demo, with the six optional demo columns at the e
     <div style="display:grid;gap:10px;align-content:start;padding:24px 28px;border-radius:18px;background:var(--muted)"><span style="font:700 26px var(--font-mono);letter-spacing:0.08em;color:var(--primary)">THINK BIG</span><span style="font:800 96px/1 var(--font-sans);color:var(--primary)">7.9 million</span><p style="margin:0;font-size:30px;line-height:1.3;font-weight:600">gym members in Germany at the end of 2012, €3.8 billion of revenue. The workouts need no gym</p><p style="margin:0;font-size:24px;color:var(--muted-foreground)">Exhibit 4</p></div>
     <div style="display:grid;gap:10px;align-content:start;padding:24px 28px;border-radius:18px;background:var(--sticky)"><span style="font:700 26px var(--font-mono);letter-spacing:0.08em;color:var(--primary)">GET REVENUE</span><span style="font:800 96px/1 var(--font-sans);color:var(--primary)">€1.99</span><p style="margin:0;font-size:30px;line-height:1.3;font-weight:600">per weekly part, listed by 23 March 2013. How many sold, the case does not say</p><p style="margin:0;font-size:30px;line-height:1.3;font-weight:800">Your call: what would you count by Monday?</p></div>
   </div>
-  <footer class="prov" data-kind="Data">Freeletics case, Exhibits 1, 3 and 4. Shop captures of the Internet Archive, 23 to 29 March 2013, and DSSV and Deloitte, 13 March 2013.</footer>
+  <footer class="prov" data-kind="Data"><a class="cite" href="https://github.com/BaNburger/AmbitiousEntrepreneurship/blob/main/modules/05-solution-space/M05_Case_Freeletics.md">Freeletics case, Exhibits 1, 3 and 4.</a> <a class="cite" href="https://web.archive.org/web/20130323200757/http://freeletics.myshopify.com/collections/all">Shop captures of the Internet Archive, 23 to 29 March 2013,</a> and <a class="cite" href="https://www.dssv.de/wp-content/uploads/2021/08/Pressemitteilung_Eckdaten_2013.pdf">DSSV and Deloitte, 13 March 2013.</a></footer>
   </section>
 
 <section class="slide" data-archetype="closing" data-chapter="Case discussion" data-gist="Goodbye">
@@ -3757,10 +3850,12 @@ The Interview Log, one row per demo, with the six optional demo columns at the e
       <div class="dv-given">
         <h3 class="dv-h">Given</h3>
         <dl>
-          <dt><var>gain</var></dt><dd>what you add, as you see it</dd>
-          <dt><var>loss</var></dt><dd>what switching takes from a user</dd>
+          <dt><var>G</var></dt><dd>what you add, as you see it</dd>
+          <dt><var>g</var></dt><dd>the same gain, as a user sees it</dd>
+          <dt><var>L</var></dt><dd>what switching takes from a user</dd>
           <dt><var>w</var></dt><dd>how much more a loss weighs</dd>
           <dt><var>o</var></dt><dd>how much you overrate your gain</dd>
+          <dt><var>t</var><sub>0</sub>, <var>t</var><sub>1</sub></dt><dd>hours until a user knows, today and with you</dd>
         </dl>
       </div>
       <div class="dv-assume">
@@ -3772,10 +3867,11 @@ The Interview Log, one row per demo, with the six optional demo columns at the e
       </div>
     </div>
     <ol class="dv-steps">
-      <li><span class="dv-eq">A user switches when the <var>gain</var> they see &gt; <var>w</var> × <var>loss</var></span><span class="dv-why">a loss weighs more than a gain</span></li>
-      <li><span class="dv-eq">the <var>gain</var> they see = your <var>gain</var> ÷ <var>o</var></span><span class="dv-why">you see your gain bigger than they do</span></li>
-      <li><span class="dv-eq">your <var>gain</var> &gt; <var>o</var> × <var>w</var> × <var>loss</var></span><span class="dv-why">multiply both sides by <var>o</var></span></li>
-      <li><span class="dv-eq">your <var>gain</var> &gt; <var>w</var><sup>2</sup> × <var>loss</var></span><span class="dv-why">with <var>o</var> = <var>w</var></span></li>
+      <li><span class="dv-eq"><var>g</var> &gt; <var>w L</var></span><span class="dv-why">a user switches only then, a loss weighs more than a gain</span></li>
+      <li><span class="dv-eq"><var>g</var> = <span class="frac"><span><var>G</var></span><span><var>o</var></span></span></span><span class="dv-why">you see your gain bigger than they do</span></li>
+      <li><span class="dv-eq"><var>G</var> &gt; <var>o w L</var></span><span class="dv-why">multiply both sides by <var>o</var></span></li>
+      <li><span class="dv-eq"><var>G</var> &gt; <var>w</var><sup>2</sup> <var>L</var></span><span class="dv-why">with <var>o</var> = <var>w</var></span></li>
+      <li><span class="dv-eq"><span class="frac"><span><var>t</var><sub>0</sub></span><span><var>t</var><sub>1</sub></span></span> &gt; 10</span><span class="dv-why">ten times better on one thing, here speed</span></li>
     </ol>
   </div>
   <footer class="prov" data-kind="Framework">Loss aversion after <a class="cite" href="https://doi.org/10.1257/jel.20221698">Brown et al. (2024)</a>. The mismatch between buyers and sellers after <a class="cite" href="https://hbr.org/2006/06/eager-sellers-and-stony-buyers-understanding-the-psychology-of-new-product-adoption">Gourville (2006)</a>.</footer>
@@ -3790,11 +3886,10 @@ The Interview Log, one row per demo, with the six optional demo columns at the e
     <div class="dv-numbers">
       <h3 class="dv-h">With numbers</h3>
       <ol class="dv-steps">
-        <li><span class="dv-eq"><var>w</var> = <b data-calc="lam">1.96</b></span><span class="dv-why">mean of <span data-calc="607">607</span> estimates, Brown et al. (2024)</span></li>
-        <li><span class="dv-eq"><var>w</var><sup>2</sup> = <span data-calc="lam">1.96</span> × <span data-calc="lam">1.96</span> = <b data-calc="lam**2">3.8</b></span><span class="dv-why">the mechanism alone</span></li>
-        <li><span class="dv-eq">Gourville names a <b data-calc="9">9</b>x mismatch</span><span class="dv-why">buyers against sellers, a framework</span></li>
-        <li><span class="dv-eq">Rule of thumb = <b class="dv-result" data-calc="10">10</b></span><span class="dv-why">9 rounded up, a margin over <span data-calc="lam**2">3.8</span></span></li>
-        <li><span class="dv-eq">The alert: <span data-calc="week">40</span> ÷ <span data-calc="alert">1</span> = <b data-calc="week/alert">40×</b>, on average <span data-calc="mean">20</span> ÷ <span data-calc="alert">1</span> = <b data-calc="mean/alert">20×</b></span><span class="dv-why">both above <span data-calc="10">10</span></span></li>
+        <li><div class="eq"><span class="t"><b data-calc="lam">1.96</b><i><var>w</var></i></span><span class="op">×</span><span class="t"><b data-calc="lam">1.96</b><i><var>o</var> = <var>w</var></i></span><span class="op">=</span><span class="t res"><b data-calc="lam**2">3.8</b><i><var>w</var>²</i></span></div><span class="dv-why">step 4, the mechanism alone. <var>w</var>: mean of <span data-calc="607">607</span> estimates</span></li>
+        <li><div class="eq"><span class="t"><b data-calc="lam**2">3.8</b><i><var>w</var>²</i></span><span class="op">&lt;</span><span class="t"><b data-calc="9">9</b><i>Gourville's mismatch</i></span><span class="op">&lt;</span><span class="t res"><b data-calc="10">10</b><i>rule of thumb</i></span></div><span class="dv-why">buyers against sellers, a framework. 9 rounded up, a margin over <span data-calc="lam**2">3.8</span></span></li>
+        <li><div class="eq"><span class="t"><b><span data-calc="week">40</span> h</b><i><var>t</var><sub>0</sub>, longest</i></span><span class="op">÷</span><span class="t"><b><span data-calc="alert">1</span> h</b><i><var>t</var><sub>1</sub></i></span><span class="op">=</span><span class="t res"><b data-calc="week/alert">40×</b><i>the alert</i></span></div><span class="dv-why">step 5, above <span data-calc="10">10</span></span></li>
+        <li><div class="eq"><span class="t"><b><span data-calc="mean">20</span> h</b><i><var>t</var><sub>0</sub>, average</i></span><span class="op">÷</span><span class="t"><b><span data-calc="alert">1</span> h</b><i><var>t</var><sub>1</sub></i></span><span class="op">=</span><span class="t res"><b data-calc="mean/alert">20×</b><i>the alert</i></span></div><span class="dv-why">on an average week, still above <span data-calc="10">10</span></span></li>
       </ol>
     </div>
     <div class="dv-try"><h3 class="dv-h">Try it</h3><p class="dv-sheet"><code>=<span data-calc="lam">1.96</span>^2</code><code>=<span data-calc="mean">20</span>/<span data-calc="alert">1</span></code></p></div>
@@ -3816,23 +3911,26 @@ The Interview Log, one row per demo, with the six optional demo columns at the e
           <dt><var>n</var></dt><dd>demos of one dummy, 7</dd>
           <dt><var>k</var></dt><dd>accepted asks the line needs, 2</dd>
           <dt><var>p</var></dt><dd>share of your segment who would accept</dd>
+          <dt><var>P</var><sub>0</sub>, <var>P</var><sub>1</sub></dt><dd>chance nobody, exactly one accepts</dd>
+          <dt><var>P</var></dt><dd>chance the dummy reaches the line</dd>
         </dl>
-      </div>
-      <div class="dv-assume">
-        <h3 class="dv-h">Assume</h3>
-        <ul>
-          <li>Demos are independent <span class="dv-breaks">Colleagues of one company answer alike</span></li>
-          <li>Every demo has the same <var>p</var> <span class="dv-breaks">Sign-ups accept more than strangers</span></li>
-          <li>The ask stays the same for all seven <span class="dv-breaks">A new ask restarts the count</span></li>
-        </ul>
       </div>
     </div>
     <ol class="dv-steps">
-      <li><span class="dv-eq">nobody accepts = (1 − <var>p</var>)<sup>7</sup></span><span class="dv-why">each says no with 1 − <var>p</var></span></li>
-      <li><span class="dv-eq">exactly one accepts = 7 × <var>p</var> × (1 − <var>p</var>)<sup>6</sup></span><span class="dv-why">seven places for the one yes</span></li>
-      <li><span class="dv-eq">pass = 1 − (1 − <var>p</var>)<sup>7</sup> − 7 × <var>p</var> × (1 − <var>p</var>)<sup>6</sup></span><span class="dv-why">everything else reaches 2</span></li>
-      <li><span class="dv-eq">the line as a share = 2 ÷ 7</span><span class="dv-why">what the line expects at least</span></li>
+      <li><span class="dv-eq"><var>P</var><sub>0</sub> = (1 − <var>p</var>)<sup><var>n</var></sup></span><span class="dv-why">each says no with 1 − <var>p</var></span></li>
+      <li><span class="dv-eq"><var>P</var><sub>1</sub> = <var>n p</var> (1 − <var>p</var>)<sup><var>n</var>−1</sup></span><span class="dv-why"><var>n</var> places for the one yes</span></li>
+      <li><span class="dv-eq"><var>P</var> = 1 − <var>P</var><sub>0</sub> − <var>P</var><sub>1</sub></span><span class="dv-why">everything else reaches 2</span></li>
+      <li><span class="dv-eq"><span class="frac"><span><var>k</var></span><span><var>n</var></span></span> = <span class="frac"><span>2</span><span>7</span></span></span><span class="dv-why">the line as a share, what it expects at least</span></li>
+      <li><span class="dv-eq"><var>P</var><sub>0</sub> after 3 = (1 − <var>p</var>)<sup>3</sup></span><span class="dv-why">step 1 with 3 for <var>n</var>, a slow start</span></li>
     </ol>
+    <div class="dv-assume" style="grid-column:1 / -1">
+      <h3 class="dv-h">Assume</h3>
+      <ul style="grid-template-columns:repeat(3,minmax(0,1fr));column-gap:40px">
+        <li>Demos are independent <span class="dv-breaks">Colleagues of one company answer alike</span></li>
+        <li>Every demo has the same <var>p</var> <span class="dv-breaks">Sign-ups accept more than strangers</span></li>
+        <li>The ask stays the same for all seven <span class="dv-breaks">A new ask restarts the count</span></li>
+      </ul>
+    </div>
   </div>
   <footer class="prov" data-kind="Framework">The binomial distribution, at least 2 successes in 7 independent trials.</footer>
   </section>
@@ -3846,11 +3944,11 @@ The Interview Log, one row per demo, with the six optional demo columns at the e
     <div class="dv-numbers" data-let="p=10%">
       <h3 class="dv-h">With numbers</h3>
       <ol class="dv-steps">
-        <li><span class="dv-eq">At <span data-calc="p">10%</span>: 1 − <span data-calc="(1-p)**7">0.478</span> − <span data-calc="7*p*(1-p)**6">0.372</span> = <b data-calc="1-(1-p)**7-7*p*(1-p)**6">15%</b></span><span class="dv-why">a dud passes</span></li>
-        <li data-let="p=25%"><span class="dv-eq">At <span data-calc="p">25%</span>: <b data-calc="1-(1-p)**7-7*p*(1-p)**6">56%</b></span><span class="dv-why">a coin toss</span></li>
-        <li data-let="p=40%"><span class="dv-eq">At <span data-calc="p">40%</span>: <b data-calc="1-(1-p)**7-7*p*(1-p)**6">84%</b></span><span class="dv-why">a winner passes</span></li>
-        <li><span class="dv-eq">2 ÷ 7 = <b data-calc="2/7">29%</b></span><span class="dv-why">the line as a share</span></li>
-        <li data-let="p=40%"><span class="dv-eq">0 of the first 3 at <span data-calc="p">40%</span>: <span data-calc="1-p">0.6</span><sup data-calc="3">3</sup> = <b class="dv-result" data-calc="(1-p)**3">22%</b></span><span class="dv-why">why you read the line after 7, not 3</span></li>
+        <li><div class="eq"><span class="t"><b>1</b><i>every outcome</i></span><span class="op">−</span><span class="t"><b data-calc="(1-p)**7">0.478</b><i><var>P</var><sub>0</sub></i></span><span class="op">−</span><span class="t"><b data-calc="7*p*(1-p)**6">0.372</b><i><var>P</var><sub>1</sub></i></span><span class="op">=</span><span class="t res"><b data-calc="1-(1-p)**7-7*p*(1-p)**6">15%</b><i><var>P</var></i></span></div><span class="dv-why">at <var>p</var> = <span data-calc="p">10%</span>, a dud passes</span></li>
+        <li data-let="p=25%"><div class="eq"><span class="t"><b>1</b><i>every outcome</i></span><span class="op">−</span><span class="t"><b data-calc="(1-p)**7">0.133</b><i><var>P</var><sub>0</sub></i></span><span class="op">−</span><span class="t"><b data-calc="7*p*(1-p)**6">0.311</b><i><var>P</var><sub>1</sub></i></span><span class="op">=</span><span class="t res"><b data-calc="1-(1-p)**7-7*p*(1-p)**6">56%</b><i><var>P</var></i></span></div><span class="dv-why">at <var>p</var> = <span data-calc="p">25%</span>, a coin toss</span></li>
+        <li data-let="p=40%"><div class="eq"><span class="t"><b>1</b><i>every outcome</i></span><span class="op">−</span><span class="t"><b data-calc="(1-p)**7">0.028</b><i><var>P</var><sub>0</sub></i></span><span class="op">−</span><span class="t"><b data-calc="7*p*(1-p)**6">0.131</b><i><var>P</var><sub>1</sub></i></span><span class="op">=</span><span class="t res"><b data-calc="1-(1-p)**7-7*p*(1-p)**6">84%</b><i><var>P</var></i></span></div><span class="dv-why">at <var>p</var> = <span data-calc="p">40%</span>, a winner passes</span></li>
+        <li><div class="eq"><span class="t"><b data-calc="2">2</b><i><var>k</var></i></span><span class="op">÷</span><span class="t"><b data-calc="7">7</b><i><var>n</var></i></span><span class="op">=</span><span class="t res"><b data-calc="2/7">29%</b><i>the line as a share</i></span></div><span class="dv-why">step 4</span></li>
+        <li data-let="p=40%"><div class="eq"><span class="t"><b><span data-calc="1-p">0.6</span>³</b><i>(1 − <var>p</var>)³</i></span><span class="op">=</span><span class="t res"><b data-calc="(1-p)**3">22%</b><i><var>P</var><sub>0</sub> after 3</i></span></div><span class="dv-why">at <var>p</var> = <span data-calc="p">40%</span>, why you read the line after 7, not 3</span></li>
       </ol>
     </div>
     <div class="dv-try" data-explore="state" data-state="p=10">
@@ -4107,12 +4205,19 @@ window.AEAnchors["build-measure-learn"] = {
       "</svg>"
   };
 
-  /* Lean Startup, problem-oriented approach, legacy slide 118, redrawn as an
-     illustration composite. The legacy photos are stock images, so the
-     redraw uses pictograms. Parts: solution, problem. */
+  /* Lean Startup, problem-oriented approach, legacy slide 118, redrawn as pictograms
+     (the legacy photos are stock images). Redrawn again on Bastian's feedback of
+     2026-12-15 ("still very ugly and hard to comprehend what this is supposed to show"):
+     the two halves now mirror each other. Left, solution oriented: a founder in love with
+     one product pushes it out at people who never asked (grey, a question mark each).
+     Right, problem oriented: one person's problem in the middle and six kinds of answer
+     pointing in, the best one picked. Out from one product against in to one person.
+     The product stays the legacy banana, his joke on the slide.
+     Parts: solution, problem. */
   (function () {
-    function person(x, y, cls) {
-      return '<g class="pict ' + cls + '"><circle cx="' + x + '" cy="' + (y - 52) + '" r="34"/><path d="M' + (x - 52) + " " + (y + 70) + " Q" + (x - 52) + " " + (y - 10) + " " + x + " " + (y - 10) + " Q" + (x + 52) + " " + (y - 10) + " " + (x + 52) + " " + (y + 70) + ' Z"/></g>';
+    function person(x, y, cls, s) { // head centre at y - 52 s, feet at y + 70 s
+      s = s || 1;
+      return '<g class="pict ' + cls + '" transform="translate(' + x + "," + y + ") scale(" + s + ')"><circle cx="0" cy="-52" r="34"/><path d="M-52 70 Q-52 -10 0 -10 Q52 -10 52 70 Z"/></g>';
     }
     var icons = {
       tech: '<rect x="18" y="18" width="44" height="44" rx="6"/><path d="M28 8v10M40 8v10M52 8v10M28 62v10M40 62v10M52 62v10M8 28h10M8 40h10M8 52h10M62 28h10M62 40h10M62 52h10"/>',
@@ -4122,36 +4227,61 @@ window.AEAnchors["build-measure-learn"] = {
       bundle: '<rect x="10" y="40" width="34" height="30" rx="4"/><rect x="36" y="12" width="34" height="30" rx="4"/><rect x="30" y="36" width="20" height="16" rx="3"/>',
       education: '<path d="M40 14 L74 30 L40 46 L6 30 Z M20 37 V56 Q40 68 60 56 V37 M70 32 V54"/>'
     };
-    function tile(key, x, y, label) {
-      return '<g transform="translate(' + (x - 40) + "," + y + ')"><rect class="tile" x="-10" y="-10" width="100" height="100" rx="18"/><g class="icon-l">' + icons[key] + "</g></g>" + text("note strong", x, y + 122, label, "middle");
+    var MUTED = "var(--muted-foreground)";
+    var defs = "<defs>" + [["po-muted", MUTED], ["po-blue", "var(--primary)"], ["po-purple", "var(--diagram-purple)"]].map(function (m) {
+      return '<marker id="ae-' + m[0] + '" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:' + m[1] + '"/></marker>';
+    }).join("") + "</defs>";
+    function tile(key, x, y, label, best, style, ink) { // a 100 px tile centred on x, top at y
+      var rect = best ? ' style="fill:var(--primary);stroke:var(--primary)"' : style || "", pen = best ? "var(--primary-foreground)" : ink;
+      return '<g transform="translate(' + (x - 40) + "," + y + ')"><rect class="tile" x="-10" y="-10" width="100" height="100" rx="18"' + rect + '/>' +
+        '<g class="icon-l">' + (pen ? icons[key].replace(/<(path|rect)/g, '<$1 style="stroke:' + pen + '"') : icons[key]) + "</g></g>" +
+        '<text class="note strong" x="' + x + '" y="' + (y + 122) + '" text-anchor="middle"' + (best ? ' style="fill:var(--primary)"' : "") + ">" + label + "</text>";
     }
-    var hub = [1060, 240], hw = 180, hh = 130;
-    var spokes = [["tech", 1520, 100, "Technologies"], ["org", 1520, 290, "Organization"], ["product", 880, 470, "Products"],
-      ["service", 1090, 470, "Services"], ["bundle", 1300, 470, "Bundles"], ["education", 1500, 470, "Education"]];
-    function edge(cx, cy, ex, ey, dx, dy) { // where the line from the centre leaves a box of half size ex, ey
-      var t = Math.min(ex / Math.max(Math.abs(dx), 0.001), ey / Math.max(Math.abs(dy), 0.001));
-      return [cx + dx * t, cy + dy * t];
+    function arrowTo(x1, y1, x2, y2, cut1, cut2, cls, marker, style) { // a line between two centres, cut short at both ends
+      var dx = x2 - x1, dy = y2 - y1, d = Math.sqrt(dx * dx + dy * dy);
+      var ax = x1 + dx * cut1 / d, ay = y1 + dy * cut1 / d, bx = x2 - dx * cut2 / d, by = y2 - dy * cut2 / d;
+      return '<path class="' + cls + '" d="M' + ax.toFixed(0) + " " + ay.toFixed(0) + " L" + bx.toFixed(0) + " " + by.toFixed(0) + '" marker-end="url(#ae-' + marker + ')" style="' + style + '"/>';
     }
-    var right = '<g class="part" data-node="problem">' + text("cap-t t-blue", 1180, 30, "Problem oriented", "middle") +
-      '<rect class="tile" x="' + (hub[0] - hw) + '" y="' + (hub[1] - hh) + '" width="' + 2 * hw + '" height="' + 2 * hh + '" rx="22"/>' +
-      person(hub[0], 214, "p-blue") + '<path class="stress" d="M1100 118 L1110 136 L1120 122 L1130 140 L1140 126"/>' +
-      text("note strong", hub[0], 318, "Work pressure,", "middle") + text("note strong", hub[0], 352, "lack of balance", "middle");
-    spokes.forEach(function (sp) {
-      var dx = sp[1] - hub[0], dy = (sp[2] + 40) - hub[1];
-      var a = edge(hub[0], hub[1], hw + 12, hh + 12, dx, dy), b = edge(sp[1], sp[2] + 40, 62, 62, -dx, -dy);
-      right += '<path class="line dash" d="M' + a[0].toFixed(0) + " " + a[1].toFixed(0) + " L" + b[0].toFixed(0) + " " + b[1].toFixed(0) + '" marker-end="url(#ae-arrow)"/>' + tile(sp[0], sp[1], sp[2], sp[3]);
+    function sub(x, y, t) { return '<text class="note" x="' + x + '" y="' + y + '" text-anchor="middle" style="fill:' + MUTED + '">' + t + "</text>"; }
+
+    // Left: one product pushed out at people who never asked.
+    var left = '<g class="part" data-node="solution">' +
+      '<text class="cap-t t-purple" x="400" y="34" text-anchor="middle">Solution oriented</text>' + sub(400, 74, "Start from a product, then look for people") +
+      '<path class="bubble" d="M40 112 H470 Q490 112 490 132 V178 Q490 198 470 198 H156 L124 228 L128 198 H60 Q40 198 40 178 V132 Q40 112 60 112 Z"/>' +
+      '<text class="note" x="64" y="166">“I love it. Everybody will love it.”</text>' +
+      person(118, 352, "p-purple") +
+      '<path class="banana" transform="translate(300,330) scale(1.25) translate(-130,-414)" d="M60 400 Q110 470 190 410 Q200 398 196 388 Q150 430 92 392 Q80 380 70 384 Z"/>' +
+      '<text class="note strong" x="300" y="412" text-anchor="middle">Your product</text>';
+    [[680, 210], [680, 380], [680, 550]].forEach(function (p) {
+      left += arrowTo(376, 336, p[0], p[1] - 20, 8, 80, "line dash", "po-purple", "stroke:var(--diagram-purple);stroke-width:4") +
+        person(p[0], p[1], "p-grey", 0.62) +
+        '<text x="' + (p[0] + 58) + '" y="' + (p[1] - 26) + '" style="font:800 52px var(--font-sans);fill:' + MUTED + '">?</text>';
     });
-    right += "</g>";
-    var left = '<g class="part" data-node="solution">' + text("cap-t t-purple", 380, 30, "Solution oriented", "middle") +
-      person(110, 210, "p-purple") +
-      '<path class="banana" d="M60 400 Q110 470 190 410 Q200 398 196 388 Q150 430 92 392 Q80 380 70 384 Z"/>' +
-      '<path class="bubble" d="M240 90 H740 Q760 90 760 110 V430 Q760 450 740 450 H260 Q240 450 240 430 V240 L208 214 L240 196 Z"/>' +
-      lines("note", 270, 140, ["I developed this great product.", "I love it.", "Everybody will love it.", "Because I love it.", "My next version will be made", "from aluminum."], 52) + "</g>";
+    left = left.replace(/<g class="pict p-grey"/g, '<g class="pict p-grey" style="fill:hsl(220 14% 78%)"') + "</g>";
+
+    // Right: one person's problem, every kind of answer pointing in, the best one picked.
+    var cx = 1240, cy = 290, R = 146;
+    var right = '<g class="part" data-node="problem">' +
+      '<text class="cap-t t-blue" x="1240" y="34" text-anchor="middle">Problem oriented</text>' + sub(1240, 74, "Start from a problem, then pick the best answer") +
+      '<circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" style="fill:var(--primary-tint);stroke:var(--primary-line);stroke-width:2"/>' +
+      person(cx, cy - 22, "p-blue", 0.74) + '<path class="stress" d="M1270 196 L1280 214 L1290 200 L1300 218 L1310 204"/>' +
+      '<text class="note strong" x="' + cx + '" y="' + (cy + 70) + '" text-anchor="middle">Work pressure,</text>' +
+      '<text class="note strong" x="' + cx + '" y="' + (cy + 104) + '" text-anchor="middle">lack of balance</text>';
+    var answers = [["tech", 960, 124, "Technologies"], ["org", 960, 330, "Organization"], ["education", 1060, 470, "Education"],
+      ["product", 1520, 124, "Products"], ["service", 1520, 330, "Services", true], ["bundle", 1420, 470, "Bundles"]];
+    answers.forEach(function (a) {
+      right += arrowTo(a[1], a[2] + 40, cx, cy, 64, R + 8, a[4] ? "line" : "line dash", a[4] ? "po-blue" : "po-muted",
+        a[4] ? "stroke:var(--primary);stroke-width:7" : "stroke:" + MUTED + ";stroke-width:4") + tile(a[0], a[1], a[2], a[3], a[4]);
+    });
+    // The pick: a check on the best answer.
+    right += '<circle cx="1572" cy="324" r="22" style="fill:var(--background);stroke:var(--primary);stroke-width:4"/>' +
+      '<path d="M1561 324 L1569 333 L1584 315" style="fill:none;stroke:var(--primary);stroke-width:5;stroke-linecap:round;stroke-linejoin:round"/>' +
+      '<text class="note" x="1520" y="484" text-anchor="middle" style="fill:var(--primary);font-weight:700">picked</text></g>';
     A["problem-oriented"] = {
       title: "Lean Startup, a problem-oriented approach",
       source: "Bastian Burger, course material, legacy slide 118, redrawn with pictograms.",
       steps: ["solution", "problem"],
-      svg: '<svg viewBox="0 0 1640 620" role="img" aria-label="Solution oriented, a founder in love with a product, versus problem oriented, many kinds of solutions to one pain">' + DEFS +
+      svg: '<svg viewBox="0 0 1640 620" role="img" aria-label="Solution oriented: a founder loves one product and pushes it at people who never asked for it. Problem oriented: one person with work pressure and no balance in the middle, and six kinds of answer pointing in, technologies, organization, education, products, services and bundles, with the best one, services, picked">' + defs +
         left + '<path class="divider" d="M820 10 L820 610"/>' + right + "</svg>"
     };
   })();
@@ -4990,101 +5120,112 @@ window.AEAnchors["build-measure-learn"] = {
    the same slots after legacy 709 (team coordination in the morning, customers, building moved
    back, admin growing), shown in Product management (M10). The state "raise" is that day while
    Founder 1 raises, after legacy 949 (investor calls from 10:00 to 17:00, the others keep the
-   customers), shown in Fundraising and Demo Day (M12). Each state brings its own legend. */
+   customers), shown in Fundraising and Demo Day (M12). Each state brings its own legend.
+   Bastian, 2026-12-15: still "not harmonised with other iterations", and "the further along
+   we get, the more options we should show". Every stage now speaks one vocabulary, what an
+   hour goes to (Customers, Product, Team, Investors, Admin, Together), so the day visibly
+   turns from customers and product to team and investors. His legacy yellow of months 1
+   to 6 and the M09 chapter colours of the paid day gave way to it. mix gives the
+   founder-hours per kind and stage for the stage line on the slides (deck.js). */
 (function () {
   var A = window.AEAnchors = window.AEAnchors || {};
   var T0 = 150, CW = 492, GAP = 5, TOP = 52, RH = 47, RG = 5;
   var hours = ["9:00", "10:00", "13:00", "15:00", "16:00", "17:00", "19:00", "20:00"];
-  var early = [
-    ["Co-founder alignment", "Co-founder alignment", "Co-founder alignment"],
-    ["Customer interview", "Create content", "Customer interview"],
-    ["Schedule new interviews", "Engage with community", "Build product"],
-    ["Customer interview", "Update landing page", "Build product"],
-    ["Customer interview", "Customer interview", "Build product (ship)"],
-    ["Customer interview", "Customer interview", "Document learnings"],
-    ["Joint learnings", "Joint learnings", "Joint learnings"],
-    ["Administrative work", "Administrative work", "Administrative work"]
-  ];
-  // Rows 2 to 4 (13:00 to 16:00) and row 7 (20:00) change once customers pay. [text, job] per founder.
-  var today = {
-    2: [["Run the price test", "sell"], ["Answer their requests", "shape"], ["Build the Now story", "build"]],
-    3: [["Shorten the path to paid", "sell"], ["Write user stories", "shape"], ["Test, then review", "build"]],
-    4: [["Sell it a second time", "sell"], ["Rank the board", "shape"], ["Ship from main", "build"]],
-    7: [["Invoices and receipts", "admin"], ["Invoices and receipts", "admin"], ["Invoices and receipts", "admin"]]
+  // One vocabulary in every stage (Bastian, 2026-12-15: the day "is not harmonised with
+  // other iterations"): what an hour is spent on, never a chapter of one deck. The jobs
+  // (data-group sell, shape, build, admin) keep the corner miniatures of Prototype to
+  // product (M09) working.
+  var KIND = {
+    cust: ["c-blue", "lbl sm", "Customers"], product: ["c-navy", "lbl sm", "Product"], team: ["c-purple", "lbl sm", "Team"],
+    invest: ["c-ink", "lbl sm", "Investors"], admin: ["c-yellow", "lbl sm dark", "Admin"], soft: ["c-soft", "lbl xs dark", "Together"]
   };
-  var COL = { sell: ["c-blue", "lbl sm"], shape: ["c-purple", "lbl sm"], build: ["c-navy", "lbl sm"], admin: ["c-yellow", "lbl sm dark"] };
+  var ORDER = ["cust", "product", "team", "invest", "admin", "soft"];
+  var HOURS = [1, 3, 2, 1, 1, 2, 1, 1]; // 9:00 to 21:00, the length of each row's slot
+  function three(txt, k) { return [[txt, k], [txt, k], [txt, k]]; }
+  var early = [
+    three("Co-founder alignment", "soft"),
+    [["Customer interview", "cust"], ["Create content", "cust"], ["Customer interview", "cust"]],
+    [["Schedule new interviews", "cust"], ["Engage with community", "cust"], ["Build product", "product"]],
+    [["Customer interview", "cust"], ["Update landing page", "cust"], ["Build product", "product"]],
+    [["Customer interview", "cust"], ["Customer interview", "cust"], ["Build product (ship)", "product"]],
+    [["Customer interview", "cust"], ["Customer interview", "cust"], ["Document learnings", "soft"]],
+    three("Joint learnings", "soft"),
+    three("Administrative work", "admin")
+  ];
+  // Rows 2 to 4 (13:00 to 16:00) and row 7 (20:00) change once customers pay. [text, job, kind] per founder.
+  var today = {
+    2: [["Run the price test", "sell", "cust"], ["Answer their requests", "shape", "cust"], ["Build the Now story", "build", "product"]],
+    3: [["Shorten the path to paid", "sell", "cust"], ["Write user stories", "shape", "product"], ["Test, then review", "build", "product"]],
+    4: [["Sell it a second time", "sell", "cust"], ["Rank the board", "shape", "product"], ["Ship from main", "build", "product"]],
+    7: [["Invoices and receipts", "admin", "admin"], ["Invoices and receipts", "admin", "admin"], ["Invoices and receipts", "admin", "admin"]]
+  };
+  var paid = early.map(function (row, r) { return row.map(function (c, i) { return today[r] ? [today[r][i][0], today[r][i][2]] : c; }); });
   function cx(c) { return T0 + c * (CW + GAP); }
   function ry(r) { return TOP + r * (RH + RG); }
-  function cell(r, c, cls, lbl, t) {
-    return '<rect class="shape ' + cls + '" x="' + cx(c) + '" y="' + ry(r) + '" width="' + CW + '" height="' + RH + '" rx="8"/>' +
-      '<text class="' + lbl + '" x="' + (cx(c) + CW / 2) + '" y="' + (ry(r) + RH / 2 + 1) + '">' + t + "</text>";
+  function cell(r, c, k, t) {
+    return '<rect class="shape ' + KIND[k][0] + '" x="' + cx(c) + '" y="' + ry(r) + '" width="' + CW + '" height="' + RH + '" rx="8"/>' +
+      '<text class="' + KIND[k][1] + '" x="' + (cx(c) + CW / 2) + '" y="' + (ry(r) + RH / 2 + 1) + '">' + t + "</text>";
   }
   // Whole-day states, [text, kind] per founder and row: the growth phase (M10) and a raise (M12).
-  var KIND = { team: ["c-purple", "lbl sm"], cust: ["c-blue", "lbl sm"], build: ["c-navy", "lbl sm"], admin: ["c-yellow", "lbl sm dark"], invest: ["c-ink", "lbl sm"], soft: ["c-soft", "lbl xs dark"] };
-  function three(txt, k) { return [[txt, k], [txt, k], [txt, k]]; }
   var growth = [
     three("Team stand-up", "team"),
     [["Customer calls", "cust"], ["Customer calls", "cust"], ["Team coordination", "team"]],
-    [["Sell to new customers", "cust"], ["Answer user requests", "cust"], ["Review the team's code", "build"]],
-    [["Sell to new customers", "cust"], ["Write and rank bets", "team"], ["Steer the agents", "build"]],
-    [["Team coordination", "team"], ["Customer calls", "cust"], ["Ship one bet", "build"]],
+    [["Sell to new customers", "cust"], ["Answer user requests", "cust"], ["Review the team's code", "product"]],
+    [["Sell to new customers", "cust"], ["Write and rank bets", "team"], ["Steer the agents", "product"]],
+    [["Team coordination", "team"], ["Customer calls", "cust"], ["Ship one bet", "product"]],
     three("Hiring", "team"),
     three("Joint learnings", "soft"),
     three("Books, payroll and tax", "admin")
   ];
   var raise = [
     three("Team stand-up", "team"),
-    [["Investor call", "invest"], ["Customer calls", "cust"], ["Build the demo", "build"]],
-    [["Schedule investor calls", "invest"], ["Sell to new customers", "cust"], ["Review the team's code", "build"]],
-    [["Investor call", "invest"], ["Sell to new customers", "cust"], ["Steer the agents", "build"]],
-    [["Investor call", "invest"], ["Customer calls", "cust"], ["Ship one bet", "build"]],
+    [["Investor call", "invest"], ["Customer calls", "cust"], ["Build the demo", "product"]],
+    [["Schedule investor calls", "invest"], ["Sell to new customers", "cust"], ["Review the team's code", "product"]],
+    [["Investor call", "invest"], ["Sell to new customers", "cust"], ["Steer the agents", "product"]],
+    [["Investor call", "invest"], ["Customer calls", "cust"], ["Ship one bet", "product"]],
     [["Assemble investor info", "invest"], ["Hiring", "team"], ["Hiring", "team"]],
     three("Joint learnings", "soft"),
     three("Books, payroll and tax", "admin")
   ];
-  function chipRow(list, y) {
-    var o = "";
-    var w = Math.min(330, Math.floor((1640 - T0 - 20 * (list.length - 1)) / list.length));
-    list.forEach(function (ch, k) {
-      var x = T0 + k * (w + 20);
-      o += '<rect class="shape ' + ch[0] + '" x="' + x + '" y="' + y + '" width="' + w + '" height="44" rx="22"/>' +
-        '<text class="' + ch[1] + '" x="' + (x + w / 2) + '" y="' + (y + 23) + '">' + ch[2] + "</text>";
+  // How a day splits, in founder-hours per kind, for the stage line on the slides (deck.js).
+  function mix(rows) {
+    var h = {};
+    rows.forEach(function (row, r) { row.forEach(function (c) { h[c[1]] = (h[c[1]] || 0) + HOURS[r]; }); });
+    return ORDER.filter(function (k) { return h[k]; }).map(function (k) { return [k, KIND[k][0], KIND[k][2], h[k]]; });
+  }
+  function legendOf(rows, y) {
+    var used = mix(rows), o = "", w = Math.floor((1640 - T0 - 20 * (ORDER.length - 1)) / ORDER.length); // one size in every stage
+    used.forEach(function (u, k) {
+      var x = T0 + k * (w + 20), kd = KIND[u[0]];
+      o += '<rect class="shape ' + kd[0] + '" x="' + x + '" y="' + y + '" width="' + w + '" height="44" rx="22"/>' +
+        '<text class="' + (u[0] === "soft" ? "lbl sm dark" : kd[1]) + '" x="' + (x + w / 2) + '" y="' + (y + 23) + '">' + kd[2] + "</text>";
     });
     return o;
   }
-  function stateDay(node, rows, chips, y) {
+  function stateDay(node, rows, y) {
     var g = "";
-    rows.forEach(function (row, r) { row.forEach(function (c, i) { g += cell(r, i, KIND[c[1]][0], KIND[c[1]][1], c[0]); }); });
-    return '<g class="part opt state" data-node="' + node + '">' + g + '<g class="legend">' + chipRow(chips, y) + "</g></g>";
+    rows.forEach(function (row, r) { row.forEach(function (c, i) { g += cell(r, i, c[1], c[0]); }); });
+    return '<g class="part opt state" data-node="' + node + '">' + g + '<g class="legend">' + legendOf(rows, y) + "</g></g>";
   }
-  var head = "", e = "", t = "", legendY = ry(8) + 6;
+  var head = "", t = "", legendY = ry(8) + 6;
   [0, 1, 2].forEach(function (c) { head += '<text class="cap-t" x="' + (cx(c) + CW / 2) + '" y="30" text-anchor="middle">Founder ' + (c + 1) + "</text>"; });
   hours.forEach(function (h, r) { head += '<text class="note" x="' + (T0 - 22) + '" y="' + (ry(r) + RH / 2 + 9) + '" text-anchor="end">' + h + "</text>"; });
-  early.forEach(function (row, r) {
-    var hot = (r >= 2 && r <= 4) || r === 7;
-    row.forEach(function (txt, c) { e += cell(r, c, hot ? "c-sticky" : "c-soft", "lbl xs dark", txt); });
-    row.forEach(function (txt, c) {
-      var now = today[r] ? today[r][c] : null, job = now ? now[1] : "";
-      t += '<g class="part base" data-node="f' + (c + 1) + "-" + r + '" data-group="founder-' + (c + 1) + (job ? " " + job : "") + '">' +
-        (now ? cell(r, c, COL[job][0], COL[job][1], now[0]) : cell(r, c, "c-soft", "lbl xs dark", txt)) + "</g>";
+  paid.forEach(function (row, r) {
+    row.forEach(function (c, i) {
+      var job = today[r] ? today[r][i][1] : "";
+      t += '<g class="part base" data-node="f' + (i + 1) + "-" + r + '" data-group="founder-' + (i + 1) + (job ? " " + job : "") + '">' + cell(r, i, c[1], c[0]) + "</g>";
     });
   });
-  var chips = [["c-blue", "lbl sm", "Price it · Sell it"], ["c-purple", "lbl sm", "Shape it"], ["c-navy", "lbl sm", "Keep it · Run it"], ["c-yellow", "lbl sm dark", "Protect it"]], legend = "";
-  chips.forEach(function (ch, k) {
-    var w = 330, x = T0 + k * (w + 20);
-    legend += '<rect class="shape ' + ch[0] + '" x="' + x + '" y="' + legendY + '" width="' + w + '" height="44" rx="22"/>' +
-      '<text class="' + ch[1] + '" x="' + (x + w / 2) + '" y="' + (legendY + 23) + '">' + ch[2] + "</text>";
-  });
+  var legend = legendOf(paid, legendY);
   A["founder-day"] = {
     title: "Three founders, one day",
     source: "Bastian Burger, course material, legacy slides 495, 709 and 949. The day once customers pay is drawn for Prototype to product (M09), the growth phase for Product management (M10), the raise for Fundraising and Demo Day (M12).",
     steps: ["sell", "shape", "build", "admin", "founder-1", "founder-2", "founder-3", "early", "growth", "raise"],
     svg: '<svg viewBox="0 0 1640 ' + (legendY + 50) + '" role="img" aria-label="The day of three founders from 9:00 to 20:00. All three align at 9:00, share what they learned at 19:00 and do admin at 20:00. Until customers pay: Founder 1 interviews customers all day, Founder 2 creates content, works the community and the landing page, Founder 3 interviews in the morning and builds in the afternoon. Once customers pay, the afternoon changes: Founder 1 runs the price test, shortens the path to paid and sells it a second time, Founder 2 answers requests, writes user stories and ranks the board, Founder 3 builds the Now story, tests, reviews and ships from main, and the admin hour is invoices and receipts. In the growth phase stand-ups, team coordination, hiring, user requests and bets fill the day, the customers keep their calls, building moves to reviewing and steering, and the admin hour grows to books, payroll and tax. During a raise Founder 1 is in investor calls from 10:00 to 17:00 while the other two keep the customers and the build">' +
-      head + '<g class="part opt state" data-node="early">' + e +
-      '<text class="note" x="' + T0 + '" y="' + (legendY + 32) + '">Months 1 to 6, before customers pay</text></g>' +
-      stateDay("growth", growth, [["c-blue", "lbl sm", "Customers"], ["c-purple", "lbl sm", "Team"], ["c-navy", "lbl sm", "Build"], ["c-yellow", "lbl sm dark", "Admin"]], legendY) +
-      stateDay("raise", raise, [["c-ink", "lbl sm", "Investors"], ["c-blue", "lbl sm", "Customers"], ["c-purple", "lbl sm", "Team"], ["c-navy", "lbl sm", "Build"], ["c-yellow", "lbl sm dark", "Admin"]], legendY) +
-      t + '<g class="base legend">' + legend + "</g></svg>"
+      head + stateDay("early", early, legendY) + stateDay("growth", growth, legendY) + stateDay("raise", raise, legendY) +
+      t + '<g class="base legend">' + legend + "</g></svg>",
+    // Founder-hours per kind and stage, keyed by data-active ("" is the day once customers pay).
+    mix: { early: mix(early), "": mix(paid), growth: mix(growth), raise: mix(raise) }
   };
 })();
 
@@ -5541,7 +5682,6 @@ window.AEAnchors["build-measure-learn"] = {
     var link = make("a", "clip-link", esc(short));
     link.href = "https://" + short;
     f.appendChild(link);
-    if (location.protocol === "file:") f.appendChild(make("span", "clip-note room-only", '<span class="icon icon-link" aria-hidden="true"></span>Opens on YouTube'));
     f.appendChild(make("span", "clip-remote", "Playing in the room"));
   });
 
@@ -5738,6 +5878,92 @@ window.AEAnchors["build-measure-learn"] = {
     });
   }
   resolveTransferRefs(deck, false);
+
+  /* ---------- Back from the appendix (derivation slides) ---------- */
+  // Bastian, 2026-12-15: "Mathematic derivations in the appendix should be able to throw
+  // you back to the slide where it is needed". Each derivation slide, and its
+  // continuation, carries a "Back to" line in its head with every slide of this deck that
+  // links to it, a working link in the PDF too. Arriving by one of those links lights the
+  // one you came from and returns to its build step. Opened from another deck by the
+  // jump, it also offers the way back there, as R does.
+  var dvGroups = {}, dvRootOf = {}, dvFrom = null;
+  slides.forEach(function (s, i) {
+    if (s.dataset.archetype !== "derivation") return;
+    var root = s.dataset.continues || s.id;
+    if (!root) return;
+    (dvGroups[root] = dvGroups[root] || []).push(i);
+    dvRootOf[root] = root;
+    if (s.id) dvRootOf[s.id] = root;
+  });
+  Object.keys(dvGroups).forEach(function (root) {
+    // A link to any page of the proof counts, so a slide that jumps straight to page 3
+    // gets its way back too (review of 2026-12-15, M01 #20 and #22).
+    var ids = Object.keys(dvRootOf).filter(function (id) { return dvRootOf[id] === root; });
+    var users = [], sel = ids.map(function (id) { return 'a[href="#' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]'; }).join(", ");
+    slides.forEach(function (s, i) {
+      if (dvGroups[root].indexOf(i) >= 0) return;
+      // A slide uses the proof when its content links it. Divider agendas, the tracker and
+      // other navigation link the appendix chapter too and do not count (M02, 2026-12-15).
+      var uses = Array.prototype.some.call(s.querySelectorAll(sel), function (a) { return !a.closest(".agenda, nav, .tracker, .dv-back"); });
+      if (!uses) return;
+      if (studentPrint && s.hasAttribute("data-hold")) return;
+      if (!s.id) s.id = "ae-slide-" + (i + 1);
+      users.push(i);
+    });
+    dvGroups[root].forEach(function (i) {
+      var head = slides[i].querySelector(":scope > .head");
+      if (!head) return;
+      var nav = make("nav", "dv-back"), lead = make("span", "dv-back-lead");
+      nav.setAttribute("aria-label", "Back to the slides that use this");
+      lead.innerHTML = '<i class="icon icon-arrow-left" aria-hidden="true"></i>Back to';
+      nav.appendChild(lead);
+      users.forEach(function (u) {
+        var t = slides[u].querySelector(".head .title, .title, h1, h2"), name = t ? t.textContent.trim().replace(/\s+/g, " ") : "";
+        var a = make("a", "dv-back-link");
+        a.href = "#" + slides[u].id;
+        a.dataset.goto = u;
+        a.dataset.back = "";
+        a.title = name;
+        // One user: its title, cut at a word to about 30 characters, so nothing is clipped. Several: numbers only.
+        var short = name.length > 32 ? name.slice(0, 30).replace(/\s+\S*$/, "").replace(/[,.:;·]$/, "") + "…" : name;
+        a.innerHTML = "<b>" + pad(slides[u]._logicalNumber) + "</b>" + (users.length === 1 && short ? '<span class="dv-back-name">' + esc(short) + "</span>" : "");
+        nav.appendChild(a);
+      });
+      var x = make("button", "dv-back-link dv-back-x room-only");
+      x.type = "button";
+      x.hidden = true;
+      x.addEventListener("click", function (e) { e.stopPropagation(); jumpBack(); });
+      nav.appendChild(x);
+      if (!users.length) nav.classList.add("is-empty");
+      head.appendChild(nav);
+    });
+  });
+  deck.addEventListener("click", function (e) {
+    var a = e.target.closest('a[href^="#"]');
+    if (!a || a.hasAttribute("data-goto")) return;
+    var id;
+    try { id = decodeURIComponent(a.getAttribute("href").slice(1)); } catch (x) { return; }
+    if (dvRootOf[id]) dvFrom = { root: dvRootOf[id], from: cur, step: step };
+  }, true);
+  function dvMark() {
+    if (!dvGroups) return;
+    var s = slides[cur], root = s && s.dataset.archetype === "derivation" ? s.dataset.continues || s.id : null;
+    if (!root || !dvGroups[root]) { dvFrom = null; return; }
+    if (dvFrom && dvFrom.root !== root) dvFrom = null;
+    s.querySelectorAll(".dv-back-link[data-goto]").forEach(function (a) {
+      a.classList.toggle("is-from", !!dvFrom && +a.dataset.goto === dvFrom.from);
+    });
+    var x = s.querySelector(".dv-back-x"), tr = typeof trail !== "undefined" && trail ? trail : [];
+    var last = tr.length ? tr[tr.length - 1] : null, other = false;
+    if (x && last && jumpBase) {
+      try { other = new URL(last.ref, jumpBase).pathname !== location.pathname; } catch (e) { other = false; }
+    }
+    if (x) {
+      x.hidden = !other;
+      if (other) x.innerHTML = "<b>" + esc(placeName(last)) + "</b>";
+      x.closest(".dv-back").classList.toggle("is-empty", !other && !s.querySelector(".dv-back-link[data-goto]"));
+    }
+  }
   deck.querySelectorAll("[data-transfer]").forEach(function (box) {
     var best = box.dataset.correct;
     box.querySelectorAll(".transfer-reasons li").forEach(function (li) {
@@ -5863,6 +6089,9 @@ window.AEAnchors["build-measure-learn"] = {
     t.textContent = fmt(t._left);
     t.classList.toggle("is-running", !!t._run);
     t.classList.toggle("is-done", t._left === 0);
+    t.classList.toggle("is-warn", t._left > 0 && t._left <= 60);
+    if (t._full) t._full();
+    if (t._mins) t._mins();
     if (t._breakTick) t._breakTick();
   }
   function setTimer(t, run, left, deadline) {
@@ -5894,6 +6123,77 @@ window.AEAnchors["build-measure-learn"] = {
     var end = t._run && t._breakTick ? t._deadline + (left - t._left) * 1000 : undefined;
     setTimer(t, !!t._run, left, end);
     timerSync(t);
+  }
+
+  // The read-out's countdown takes the whole screen once it runs (Bastian, 2026-12-15:
+  // "The countdown should take over the whole screen become yellow at the 1 minute mark
+  // and red at the 0:00 mark. Also start flashing when done"). Only a timer with
+  // data-full does, the read-out's. A click pauses and goes on, a click after 0:00 or
+  // the close button resets it and gives the slide back. It never prints.
+  function fullTimer(t) {
+    var s = t.closest("section.slide");
+    if (!s) return;
+    var box = make("div", "timer-full room-only"), digits = make("b", "tf-digits"), hint = make("span", "tf-hint");
+    var close = make("button", "tf-close");
+    close.type = "button";
+    close.setAttribute("aria-label", "Close the countdown");
+    close.title = "Close the countdown";
+    close.textContent = "\u00d7";
+    box.appendChild(digits);
+    box.appendChild(hint);
+    box.appendChild(close);
+    s.appendChild(box);
+    box.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      if (t._left === 0) { setTimer(t, false, t._total); timerSync(t); } else toggleTimer(t);
+    });
+    close.addEventListener("click", function (ev) { ev.stopPropagation(); setTimer(t, false, t._total); timerSync(t); });
+    t._full = function () {
+      var live = !!t._run || t._left < t._total;
+      digits.textContent = fmt(t._left);
+      box.classList.toggle("is-live", live);
+      box.classList.toggle("is-paused", live && !t._run && t._left > 0);
+      box.classList.toggle("is-warn", t._left > 0 && t._left <= 60);
+      box.classList.toggle("is-done", t._left === 0);
+      hint.textContent = t._left === 0 ? "Time. Click to close" : t._run ? "Click to pause" : "Paused · click to go on";
+    };
+  }
+  // The minutes in a timed slide's title change with − and + on hover, and the slide's
+  // timer follows (Bastian, 2026-12-15: "I want to be able to adjust the 3 minutes to
+  // other amounts of time with + or - when hovering over it"). Any slide whose title
+  // names its timer's minutes gets it, - and + keys too.
+  function titleMinutes(t) {
+    var s = t.closest("section.slide"), title = s && s.querySelector(".head .title");
+    if (!title) return;
+    var want = parseFloat(t.dataset.timer), walk = document.createTreeWalker(title, NodeFilter.SHOW_TEXT), n, m = null;
+    while ((n = walk.nextNode())) {
+      m = /(\d+(?:\.\d+)?)(\s*)(minutes?|min)\b/.exec(n.nodeValue);
+      if (m && parseFloat(m[1]) === want) break;
+      m = null;
+    }
+    if (!m) return;
+    var hit = n.splitText(m.index);
+    hit.splitText(m[0].length);
+    var box = make("span", "mins"), num = make("span", "mins-n"), unit = document.createTextNode(""), tools = make("span", "mins-tools room-only");
+    [["mins-minus", "One minute less", -1, "\u2212"], ["mins-plus", "One minute more", 1, "+"]].forEach(function (d) {
+      var b = make("button", "mins-step " + d[0]);
+      b.type = "button";
+      b.textContent = d[3];
+      b.title = d[1];
+      b.setAttribute("aria-label", d[1]);
+      b.addEventListener("click", function (ev) { ev.stopPropagation(); adjustTimer(t, d[2]); });
+      tools.appendChild(b);
+    });
+    num.appendChild(tools);
+    num.appendChild(document.createTextNode(""));
+    box.appendChild(num);
+    box.appendChild(unit);
+    hit.replaceWith(box);
+    t._mins = function () {
+      var v = Math.round(t._total / 60);
+      num.lastChild.nodeValue = String(v);
+      unit.nodeValue = m[2] + (m[3] === "min" ? "min" : v === 1 ? "minute" : "minutes");
+    };
   }
 
   /* ---------- Break clock ---------- */
@@ -5942,9 +6242,37 @@ window.AEAnchors["build-measure-learn"] = {
     if (t.tagName !== "BUTTON") t.setAttribute("role", "timer");
     t.title = "Click or press T to start and pause";
     t.addEventListener("click", function (ev) { ev.stopPropagation(); toggleTimer(t); });
+    if (t.hasAttribute("data-full")) fullTimer(t);
+    if (!t.closest(".break-clock")) titleMinutes(t);
     renderTimer(t);
   });
   deck.querySelectorAll(".break-clock[data-break]").forEach(function (b) { b._tick(); });
+
+  /* ---------- Stage line (founder's day) ---------- */
+  // Bastian, 2026-12-15: "the further along we get, the more options we should show to
+  // visually see how the work day evolves". A .stage-line control over a cornerstone with
+  // a mix (founder-day) carries, on each stage button, a slim bar of how that stage's day
+  // splits, so the whole evolution reads before a click. It prints, the active stage lit.
+  deck.querySelectorAll(".stage-line button[data-set]").forEach(function (b) {
+    var ex = b.closest("[data-explore]"), m = /^(\w+)=(\S+)$/.exec(b.dataset.set);
+    if (!ex || !m) return;
+    var pane = ex.querySelector('[data-when="' + b.dataset.set + '"] .anchor[data-anchor]');
+    var def = pane && anchors[pane.dataset.anchor], mix = def && def.mix && def.mix[pane.dataset.active || ""];
+    if (!mix) return;
+    var total = mix.reduce(function (a, k) { return a + k[3]; }, 0), bar = make("span", "stage-mix");
+    bar.setAttribute("aria-hidden", "true");
+    mix.forEach(function (k) {
+      var seg = make("i", "stage-seg " + k[1]);
+      seg.style.flexGrow = k[3];
+      seg.title = k[2] + " " + Math.round(100 * k[3] / total) + "%";
+      bar.appendChild(seg);
+    });
+    var label = make("span", "stage-name");
+    while (b.firstChild) label.appendChild(b.firstChild);
+    b.appendChild(label);
+    b.appendChild(bar);
+    b.title = mix.map(function (k) { return k[2] + " " + Math.round(100 * k[3] / total) + "%"; }).join(" · ");
+  });
 
   /* ---------- Click to explore (data-explore) ---------- */
   // An exhibit with a few prepared clicks (Bastian, 2026-12-03: "mit 2, 3 Prepared
@@ -6189,6 +6517,7 @@ window.AEAnchors["build-measure-learn"] = {
     step = n;
     railSync();
     updateTransferReturn();
+    dvMark();
     if (forward) fireConfetti(slides[i], n, entering);
     if (location.hash !== "#" + (i + 1)) history.replaceState(null, "", "#" + (i + 1));
     if (presenter) {
@@ -6230,7 +6559,8 @@ window.AEAnchors["build-measure-learn"] = {
       case "p": case "P": if (!presenter) openPresenter(); break;
       case "t": case "T": var t = slides[cur].querySelector(".timer[data-timer]"); if (t) toggleTimer(t); break;
       case "+": case "=": case "-": case "_":
-        var bt = slides[cur].querySelector(".break-clock .timer[data-timer]");
+        var bt = slides[cur].querySelector(".break-clock .timer[data-timer]") ||
+          [].filter.call(slides[cur].querySelectorAll(".timer[data-timer]"), function (x) { return x._mins; })[0];
         if (bt) { e.preventDefault(); adjustTimer(bt, e.key === "+" || e.key === "=" ? 1 : -1); }
         break;
       case "f": case "F":
@@ -6398,12 +6728,40 @@ window.AEAnchors["build-measure-learn"] = {
 
   /* ---------- Clips: play inside the slide (presenting) ---------- */
   // A click loads the player from www.youtube-nocookie.com with start, end, autoplay and
-  // no related videos. YouTube refuses an embed without a referrer, so a deck opened
-  // from file:// (a download, the student build) opens the video on YouTube at its
-  // start in a new tab instead, and its poster says so. The presenter view shows the
-  // poster, and its click plays the clip in the room's window. Leaving the slide stops
-  // and removes the player.
+  // no related videos. YouTube refuses an embed without a referrer (error 153), so a deck
+  // opened from file:// (a download, the student build) plays it through the relay page
+  // design/player.html at the course's web address, which embeds the same player
+  // (Bastian, 2026-12-15: "Youtube should be natively embedded into the slides not open
+  // in youtube"). The relay answers when it loads. A relay that does not answer within
+  // six seconds (offline, not published) gives way to a link that opens the clip on
+  // YouTube at its start. The address comes from <html data-clip-relay>, else the public
+  // course site. The presenter view shows the poster, and its click plays the clip in
+  // the room's window. Leaving the slide stops and removes the player.
   var embeds = /^https?:$/.test(location.protocol);
+  var RELAY = root.getAttribute("data-clip-relay") || "https://banburger.github.io/AmbitiousEntrepreneurship/player.html";
+  function clipWatch(f) {
+    var start = parseInt(f.dataset.start, 10) || 0;
+    return "https://www.youtube.com/watch?v=" + encodeURIComponent(f.dataset.id) + (start ? "&t=" + start + "s" : "");
+  }
+  function clipFallback(f) {
+    var p = f.querySelector(".clip-player");
+    if (p) p.remove();
+    var box = make("div", "clip-player clip-fallback", '<p>This clip plays in the slide once the course site is online.</p>');
+    var a = make("a", "clip-open", '<span class="icon icon-play" aria-hidden="true"></span>Play it on YouTube');
+    a.href = clipWatch(f);
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.addEventListener("click", function (ev) { ev.stopPropagation(); });
+    box.appendChild(a);
+    f.insertBefore(box, f.querySelector(".clip-stop"));
+  }
+  window.addEventListener("message", function (e) {
+    if (!e.data || e.data.aeRelay !== "ready") return;
+    clips.forEach(function (f) {
+      var p = f.querySelector("iframe.clip-player");
+      if (p && p.contentWindow === e.source) p._ready = true;
+    });
+  });
   function clipStop(f) {
     var p = f.querySelector(".clip-player"), x = f.querySelector(".clip-stop");
     if (p) p.remove();
@@ -6416,7 +6774,9 @@ window.AEAnchors["build-measure-learn"] = {
     clipStop(f);
     var q = "autoplay=1&rel=0&playsinline=1&modestbranding=1" + (start ? "&start=" + start : "") + (end > start ? "&end=" + end : "");
     var frame = make("iframe", "clip-player");
-    frame.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(id) + "?" + q;
+    frame.src = embeds ? "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(id) + "?" + q
+      : RELAY + "#v=" + encodeURIComponent(id) + (start ? "&s=" + start : "") + (end > start ? "&e=" + end : "");
+    if (!embeds) setTimeout(function () { if (frame.isConnected && !frame._ready) clipFallback(f); }, 6000);
     frame.title = "YouTube clip";
     frame.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture; fullscreen");
     frame.setAttribute("allowfullscreen", "");
@@ -6431,11 +6791,6 @@ window.AEAnchors["build-measure-learn"] = {
     var s = f.closest("section.slide");
     f.querySelector(".clip-play").addEventListener("click", function (ev) {
       ev.stopPropagation();
-      if (!embeds) {
-        var start = parseInt(f.dataset.start, 10) || 0;
-        window.open("https://www.youtube.com/watch?v=" + encodeURIComponent(f.dataset.id) + (start ? "&t=" + start + "s" : ""), "_blank", "noopener");
-        return;
-      }
       if (presenter) f.classList.add("is-remote");
       else clipPlay(f);
       post({ aeClip: true, i: slides.indexOf(s), k: clips.indexOf(f), play: true });
@@ -6470,12 +6825,12 @@ window.AEAnchors["build-measure-learn"] = {
   // over this deck in both windows, and R comes back. Without the jump (the student
   // build) the link opens the other deck's file.
   deck.addEventListener("click", function (e) {
-    var a = e.target.closest("a[data-circle-go]");
+    var a = e.target.closest("a[data-circle-go], a.derive-link[href*='.htm']");
     if (!a) return;
     e.stopPropagation();
     if (!jumpBase) return;
     var u;
-    try { u = new URL(a.dataset.circleGo, location.href); } catch (x) { return; }
+    try { u = new URL(a.dataset.circleGo || a.getAttribute("href"), location.href); } catch (x) { return; }
     if (u.origin !== location.origin) return;
     e.preventDefault();
     pushTrail();
@@ -7201,6 +7556,12 @@ window.AEAnchors["build-measure-learn"] = {
     if (!link) return;
     e.preventDefault();
     var to = parseInt(link.dataset.goto, 10);
+    if (link.hasAttribute("data-back")) {
+      var back = dvFrom && dvFrom.from === to ? dvFrom.step : maxStep(slides[to]);
+      dvFrom = null;
+      show(to, back);
+      return;
+    }
     if (link.hasAttribute("data-slide-ref")) {
       transferReturn = { from: cur, to: to };
       show(to, maxStep(slides[to]));

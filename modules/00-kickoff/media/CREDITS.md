@@ -1,6 +1,6 @@
 # Photo credits
 
-Updated: 2026-11-02.
+Updated: 2026-12-15.
 
 Stock photos in this folder come from Pexels under the [Pexels License](https://www.pexels.com/license/) or from Pixabay under the [Pixabay Content License](https://pixabay.com/service/license-summary/). They keep their own licence and are not covered by the course's CC BY-NC-SA licence. The slide that shows a photo credits it in its source line.
 
@@ -35,3 +35,11 @@ Stock photos in this folder come from Pexels under the [Pexels License](https://
 | `m00-messages.jpg` | [Pixabay 2583509](https://pixabay.com/photos/people-girl-sitting-texting-mobile-2583509/) | [StockSnap](https://pixabay.com/users/StockSnap-894430/) | 2026-11-02 | A person sits on the ground and types on a smartphone |
 | `m00-event-coffee.jpg` | [Pixabay 1177540](https://pixabay.com/photos/coffee-break-conference-women-1177540/) | [Cozendo](https://pixabay.com/users/Cozendo-1843618/) | 2026-11-02 | A coffee cup on a table at a conference break, people talking in groups behind it |
 | `m00-seminar.jpg` | [Pixabay 3986809](https://pixabay.com/photos/lecture-instructor-lecture-room-3986809/) | [LeeJeongSoo](https://pixabay.com/users/LeeJeongSoo-798401/) | 2026-11-02 | People in a seminar room seen from behind, the instructor standing at the front |
+
+## Logos
+
+Logos are trademarks of their owners and appear only to name the company a slide talks about. They are not covered by the course's licence and suggest no endorsement.
+
+| File | Source | Retrieved | Slide |
+|---|---|---|---|
+| `logo-zoom.svg` | Zoom wordmark from [Simple Icons](https://simpleicons.org/?q=zoom) 16.35.0, viewBox cropped to the wordmark. Zoom's [brand guidelines](https://brand.zoom.us/usage-legal/) | 2026-12-15 | Eric Yuan on "They weren't better prepared than you" |

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Ambitious Entrepreneurship · clip</title>
+<!-- The clip relay, owned by the course-design skill. Updated: 2026-12-15.
+     YouTube refuses to play an embed inside a page opened from a file (error 153, no
+     referrer), which is how students and Bastian often open a deck. A deck opened from a
+     file therefore loads this page from the course's web address, and this page embeds
+     the official upload from www.youtube-nocookie.com, so the clip plays inside the slide
+     (Bastian, 2026-12-15: "Youtube should be natively embedded into the slides").
+     URL: player.html#v=<YouTube id>&s=<start seconds>&e=<end seconds>. It tells the deck it
+     loaded ({aeRelay: "ready"}), so a deck that hears nothing offers YouTube instead.
+     publish.py copies it to the root of the public repo, served by GitHub Pages. -->
+<style>
+  html, body { margin: 0; height: 100%; background: #000; }
+  iframe { display: block; width: 100%; height: 100%; border: 0; }
+</style>
+</head>
+<body>
+<script>
+(function () {
+  var h = new URLSearchParams(location.hash.slice(1));
+  var id = h.get("v") || "", s = parseInt(h.get("s"), 10) || 0, e = parseInt(h.get("e"), 10) || 0;
+  if (!/^[\w-]{6,20}$/.test(id)) return;
+  var q = "autoplay=1&rel=0&playsinline=1&modestbranding=1" + (s ? "&start=" + s : "") + (e > s ? "&end=" + e : "");
+  var f = document.createElement("iframe");
+  f.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(id) + "?" + q;
+  f.title = "YouTube clip";
+  f.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture; fullscreen");
+  f.setAttribute("allowfullscreen", "");
+  f.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+  document.body.appendChild(f);
+  try { parent.postMessage({ aeRelay: "ready", v: id }, "*"); } catch (x) { /* no parent */ }
+})();
+</script>
+</body>
+</html>

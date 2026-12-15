@@ -1,6 +1,6 @@
 # Front-page image credits
 
-Updated: 2026-11-04.
+Updated: 2026-12-15.
 
 The header and course-slide screenshots are © Dr. Bastian Burger, under the course license. Screenshots show public teaching content from The Problem Space and Prototyping with AI; they include no speaker notes or held case reveals.
 
@@ -19,7 +19,7 @@ Logos are trademarks of their owners. They identify institutions where the cours
 | `nemox.png` | [nemox](https://nemox.ai/home/nemox-logo-white.png) |
 | `erntezait.png` | [ERNTEZAIT](https://erntezait.de/assets/erntezait-logo-B2sQkXSW.png) |
 | `everwise.png` | [Everwise](https://everwise.ai/assets/everwise-logo.png) |
-| `tum.png` | [TUM](https://www.tum.de/typo3conf/ext/in2template/Resources/Public/Images/Backend/tum-logo.svg) |
+| `tum.png` | [TUM](https://www.tum.de/) |
 | `lmu.png` | [LMU](https://cms-cdn.lmu.de/assets/img/Logo_LMU.svg) |
 | `hhl.png` | [HHL](https://www.hhl.de/app/uploads/2025/09/HHL_Logo_2025_RGB_schwarz-gelb_kurz.svg) |
 | `whu.png` | [WHU](https://www.whu.edu/_assets/71eff83041c321f504087cf95eb25066/images/logo.svg) |

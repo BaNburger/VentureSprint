@@ -692,6 +692,25 @@ html.is-present .slide a { cursor: pointer; }
 .timer::before { content: ""; width: 0.6em; height: 0.6em; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3.5 2'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3.5 2'/%3E%3C/svg%3E") center / contain no-repeat; }
 .timer.is-running { background: var(--primary); color: var(--primary-foreground); }
 .timer.is-done { border-color: var(--key); color: var(--key); background: var(--background); }
+/* The read-out's countdown on the whole screen (data-full, Bastian 2026-12-15): blue while it
+   runs, yellow from 1:00, red at 0:00 and flashing until a click closes it. Room only. */
+.timer-full { position: absolute; inset: 0; z-index: 60; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 28px; background: var(--primary); color: var(--primary-foreground); cursor: pointer; user-select: none; }
+.timer-full.is-live { display: flex; }
+.timer-full .tf-digits { font: 700 440px/0.9 var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.timer-full .tf-hint { font: 600 32px/1.2 var(--font-sans); opacity: 0.8; }
+.timer-full.is-paused .tf-digits { opacity: 0.55; }
+.timer-full.is-warn { background: var(--marker); color: var(--foreground); }
+.timer-full.is-done { background: var(--key); color: #fff; animation: ae-time-up 1s steps(1, end) infinite; }
+@keyframes ae-time-up { 50% { background: var(--background); color: var(--key); } }
+@media (prefers-reduced-motion: reduce) { .timer-full.is-done { animation: none; } }
+.timer-full .tf-close { position: absolute; top: 36px; right: 44px; width: 72px; height: 72px; border-radius: 50%; border: 3px solid currentColor; background: transparent; color: inherit; font: 500 48px/1 var(--font-sans); cursor: pointer; opacity: 0.75; }
+.timer-full .tf-close:hover, .timer-full .tf-close:focus-visible { opacity: 1; }
+/* The minutes in a timed slide's title, − and + on hover (titleMinutes in deck.js). */
+.mins-n { position: relative; display: inline-block; }
+.mins-tools { position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); padding-bottom: 8px; display: flex; gap: 8px; opacity: 0; pointer-events: none; transition: opacity 0.15s; z-index: 5; }
+.mins:hover .mins-tools, .mins:focus-within .mins-tools { opacity: 1; pointer-events: auto; }
+.mins-step { width: 52px; height: 52px; border-radius: 50%; border: 2px solid var(--primary); background: var(--background); color: var(--primary); font: 700 34px/1 var(--font-sans); cursor: pointer; display: grid; place-items: center; padding: 0; box-shadow: 0 2px 10px hsl(0 0% 0% / 0.12); }
+.mins-step:hover, .mins-step:focus-visible { background: var(--primary); color: var(--primary-foreground); outline: none; }
 
 .shot { border: 1px solid var(--border); border-radius: 14px; overflow: hidden; box-shadow: var(--shadow-card); background: var(--background); }
 .shot .bar { height: 36px; background: var(--muted); display: flex; gap: 10px; align-items: center; padding: 0 16px; }
@@ -877,6 +896,9 @@ a.clip-link { grid-row: 4; justify-self: start; margin-top: 6px; font: 500 24px 
 figure.clip.is-remote .clip-remote { display: block; position: absolute; left: 50%; top: 50%; transform: translate(-50%, 110px); font-size: 26px; font-weight: 600; }
 .clip-player { position: absolute; inset: 0; z-index: 5; width: 100%; height: 100%; border: 0; background: #000; }
 .clip-stop { position: absolute; z-index: 6; right: 18px; top: 18px; }
+.clip-fallback { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; padding: 40px; text-align: center; color: hsl(220 30% 90%); font-size: 28px; line-height: 1.3; }
+.clip-open { display: inline-flex; align-items: center; gap: 12px; padding: 14px 30px; border-radius: 999px; background: var(--primary); color: var(--primary-foreground); font: 700 30px/1.2 var(--font-sans); text-decoration: none; }
+.clip-open .icon { width: 28px; height: 28px; }
 html.is-print .clip-play { cursor: default; }
 html.is-print .clip-note, html.is-print .clip-player, html.is-print .clip-stop { display: none !important; }
 
@@ -1351,6 +1373,26 @@ html.is-print .anchor-peek { display: none !important; }
 [data-explore] button.is-on { background: var(--primary); border-color: var(--primary); color: var(--primary-foreground); }
 .xctl { display: flex; gap: 8px; justify-content: flex-end; align-items: center; }
 .xctl .xctl-gap { width: 18px; }
+/* Stage line over the founder's day (deck.js "Stage line", Bastian 2026-12-15): one button per
+   stage, each with a bar of how its day splits, read left to right as the course goes on. */
+.slide .content.day-stages { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 16px; align-content: center; }
+/* With a sub line the drawing gets less height: it scales down to its row instead of running onto the footer (M10 #76). */
+.slide .content.day-stages > [data-when] { min-height: 0; }
+.slide .content.day-stages > [data-when] > .anchor { height: 100%; display: flex; justify-content: center; }
+.slide .content.day-stages .anchor svg { width: auto; max-width: 100%; max-height: 100%; }
+.xctl.stage-line { justify-content: stretch; gap: 14px; }
+[data-explore] .stage-line button { flex: 1 1 0; display: grid; gap: 10px; padding: 12px 20px 14px; border-radius: 14px; text-align: left; }
+.stage-line .stage-name { font: 700 26px/1.1 var(--font-sans); }
+.stage-mix { display: flex; gap: 2px; height: 14px; border-radius: 7px; overflow: hidden; }
+.stage-seg { display: block; min-width: 3px; }
+.stage-seg.c-blue { background: var(--primary); }
+.stage-seg.c-navy { background: var(--diagram-navy); }
+.stage-seg.c-purple { background: var(--diagram-purple); }
+.stage-seg.c-ink { background: var(--foreground); }
+.stage-seg.c-yellow { background: var(--marker); }
+.stage-seg.c-soft { background: hsl(220 14% 84%); }
+[data-explore] .stage-line button.is-on { background: var(--background); color: var(--primary); border-color: var(--primary); box-shadow: inset 0 0 0 2px var(--primary); }
+[data-explore] .stage-line button:not(.is-on) .stage-name { color: var(--muted-foreground); }
 .xchart { display: grid; grid-template-rows: auto 1fr auto; gap: 14px; min-height: 0; }
 .xplot { position: relative; display: grid; align-content: start; gap: 14px; cursor: pointer; min-height: var(--plot-h, 0); }
 .xrow { display: grid; grid-template-columns: var(--xlab-w, 220px) 1fr; align-items: center; }
@@ -2020,7 +2062,8 @@ html.is-print:not(.show-all) .media-split:has(> [data-hold]), .media-split:has(>
 
 /* The short form: a quiet strip under or beside the exhibit, at most three lines. */
 .slide .content.dv-chart { display: grid; grid-template-rows: 1fr auto; gap: 24px; align-content: end; }
-.dv-chart > svg { align-self: center; }
+.dv-chart > svg { align-self: center; min-height: 0; max-height: 100%; }
+.slide .content.dv-chart { grid-template-rows: minmax(0, 1fr) auto; }
 .derive { display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: 36px; padding: 16px 28px; border-radius: var(--radius); background: var(--muted); border-left: 6px solid var(--context); font-size: 28px; line-height: 1.3; }
 .derive-label { font: 500 24px/1.2 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted-foreground); }
 .derive-body { display: grid; grid-auto-flow: column; grid-auto-columns: max-content; column-gap: 72px; }
@@ -2030,9 +2073,59 @@ html.is-print:not(.show-all) .media-split:has(> [data-hold]), .media-split:has(>
 .derive-link { align-self: center; font-size: 24px; font-weight: 600; color: var(--primary); text-decoration: none; white-space: nowrap; }
 .derive-link .icon { margin-left: 6px; }
 
+/* The worked equation (Bastian, 2026-12-15: "Even for me as a physicist, it's not super nice to
+   read"). The rule and the numbers were two lines the reader had to map onto each other. Now
+   each number stands large with its meaning under it, as an underbrace would label it, so one
+   line is both the formula and the arithmetic:
+     <div class="eq"><span class="t"><b>10</b><i>sign-ups</i></span><span class="op">÷</span>
+       <span class="t"><b>10%</b><i>your line</i></span><span class="op">=</span>
+       <span class="t res"><b>100</b><i>visitors</i></span></div>
+   A step that carries on from the last result opens with .op.then (an arrow). At most two .eq
+   in a short form. data-calc goes on the <b>. */
+.derive:has(.eq) { padding: 16px 28px 14px; align-items: center; }
+.derive:has(.eq) .derive-body { grid-auto-flow: row; grid-auto-columns: auto; row-gap: 14px; column-gap: 56px; }
+.derive:has(.eq) .derive-body:has(> .eq + .eq.beside) { grid-auto-flow: column; }
+.eq { display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: 14px; row-gap: 8px; }
+.eq .t { display: inline-grid; justify-items: center; text-align: center; min-width: 0; }
+.eq .t > b, .eq .op { font: 700 36px/1.15 var(--font-sans); color: var(--foreground); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.eq .t > i { font-style: normal; font-size: 24px; line-height: 1.15; color: var(--muted-foreground); max-width: 220px; padding-top: 6px; margin-top: 4px; border-top: 2px solid var(--border); }
+.eq .t.res > b { color: var(--primary); font-weight: 800; }
+.eq .t.res > i { color: var(--primary); border-top-color: var(--primary); font-weight: 600; }
+.eq .op { color: var(--muted-foreground); font-weight: 500; padding: 0 2px; }
+.eq .op.then { color: var(--muted-foreground); }
+.eq .op.then::before { content: ""; display: inline-block; width: 34px; height: 3px; background: currentColor; vertical-align: middle; margin-right: 6px; position: relative; top: -2px; }
+.eq .op.then::after { content: ""; display: inline-block; border: 9px solid transparent; border-left: 13px solid currentColor; vertical-align: middle; position: relative; top: -2px; margin-right: 4px; }
+.eq sup { font-size: max(24px, 0.6em); line-height: 0; position: relative; top: -0.7em; margin-left: 0.04em; vertical-align: baseline; }
+.eq .t > i sup { top: -0.32em; } /* a label's exponent stays 24 px and rises only a third, clear of the number above (M01 #101, 2026-12-15) */
+.eq .t > b sup { font-weight: 700; }
+/* A narrow box (a side card, a column) keeps the same form, smaller: the body is a size
+   container, so the strip adapts to the room it gets without a class. */
+.derive:has(.eq) .derive-body { container-type: inline-size; min-width: 0; }
+@container (max-width: 720px) {
+  .eq { column-gap: 8px; row-gap: 6px; }
+  .eq .t > b, .eq .op { font-size: 28px; }
+  .eq .op { padding: 0; }
+  .eq .t > i { max-width: 150px; padding-top: 4px; }
+  .eq .op.then::before { width: 18px; }
+}
+/* The same form inside the full proof, for "With numbers". */
+.dv-steps .eq .t > b, .dv-steps .eq .op { font-size: 32px; }
+.dv-steps .eq .t > i { font-size: 24px; }
+
 /* The full form: one slide per claim in "Appendix: the maths", two when it does not fit at 24 px. */
 [data-archetype="derivation"] .head .title { font-size: 56px; }
 [data-archetype="derivation"] > .content { margin-top: 36px; display: grid; grid-template-columns: 470px 1fr; column-gap: 56px; align-items: start; }
+/* Back from the appendix (deck.js "Back from the appendix", Bastian 2026-12-15): every slide
+   that links to the derivation, the one you came from lit, and the deck you jumped from. */
+[data-archetype="derivation"] > .head { position: relative; }
+.dv-back { position: absolute; top: -6px; right: 0; display: flex; align-items: center; gap: 10px; max-width: 56%; font-size: 24px; line-height: 1; } /* clear of the label "Appendix · the maths · 1 of 2"; two or more pills show numbers only, the name in the tooltip (2026-12-15) */
+.dv-back.is-empty { display: none; }
+.dv-back-lead { display: inline-flex; align-items: center; gap: 8px; color: var(--muted-foreground); font-weight: 600; white-space: nowrap; }
+.dv-back-link { display: inline-flex; align-items: center; gap: 10px; flex: none; padding: 6px 16px; border-radius: 999px; border: 2px solid var(--primary); background: var(--background); color: var(--primary); font: 600 24px/1.2 var(--font-sans); text-decoration: none; white-space: nowrap; cursor: pointer; }
+.dv-back-link b { font-weight: 800; font-variant-numeric: tabular-nums; }
+.dv-back-name { white-space: nowrap; } /* deck.js shortens the title at a word, so nothing is clipped */
+.dv-back-link.is-from, .dv-back-link:hover, .dv-back-link:focus-visible { background: var(--primary); color: var(--primary-foreground); outline: none; }
+.dv-back-x { border-style: dashed; }
 .dv-h { font: 500 24px/1.2 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--primary); margin: 0 0 12px; }
 .dv-side { display: grid; gap: 36px; align-content: start; }
 .dv-given dl { display: grid; grid-template-columns: auto 1fr; gap: 10px 20px; font-size: 26px; line-height: 1.3; }
@@ -2235,7 +2328,7 @@ html.is-print:not(.show-all) .media-split:has(> [data-hold]), .media-split:has(>
 <p class="sub">Your last test, your revenue against your line</p>
 </div>
 <div class="content diagram"><div class="anchor" data-anchor="pivot-fork" data-active="pivot rule"></div></div>
-<footer class="prov" data-kind="Framework">Pivot or persevere after Ries, E. (2011), The Lean Startup. Pivot types as in <a href="https://github.com/BaNburger/AmbitiousEntrepreneurship/blob/main/frameworks/03_Build_Measure_Learn.md#go-pivot-or-kill">Build, Measure, Learn (Framework 03)</a>.</footer>
+<footer class="prov" data-kind="Framework">Pivot or persevere after <a class="cite" href="https://www.penguinrandomhouse.com/books/210088/the-lean-startup-by-eric-ries/">Ries, E. (2011), The Lean Startup</a>. Pivot types as in <a href="https://github.com/BaNburger/AmbitiousEntrepreneurship/blob/main/frameworks/03_Build_Measure_Learn.md#go-pivot-or-kill">Build, Measure, Learn (Framework 03)</a>.</footer>
 </section>
 
 <section class="slide" data-archetype="table" data-gist="Seven words">
@@ -2271,7 +2364,7 @@ html.is-print:not(.show-all) .media-split:has(> [data-hold]), .media-split:has(>
   </div>
   <div class="content"><div class="anchor" data-anchor="in-that-order"></div></div>
 <div class="takeaway"><span class="label">Today</span><p>Can you tell the story, and show the money?</p></div>
-  <footer class="prov" data-kind="Framework">Adapted from Horowitz, B. (2014). <i>The hard thing about hard things</i>. HarperCollins.</footer>
+  <footer class="prov" data-kind="Framework">Adapted from <a class="cite" href="https://www.harpercollins.ca/9780062273208/the-hard-thing-about-hard-things/">Horowitz, B. (2014). <i>The hard thing about hard things</i>. HarperCollins.</a></footer>
 </section>
 
 <section class="slide" data-archetype="divider" data-chapter="Your presentations" data-gist="Your presentations">
@@ -2287,7 +2380,7 @@ html.is-print:not(.show-all) .media-split:has(> [data-hold]), .media-split:has(>
 <span class="label">Your presentations · the revenue board</span>
 <h2 class="title">Show us where you're at in <span class="mark">3 minutes</span> or less!</h2>
 </div>
-<div class="timer" data-timer="3"></div>
+<div class="timer" data-timer="3" data-full></div>
 <div class="content">
 <div class="credible">
 <div class="card ev"><img class="ev-bg" src="data:image/jpeg;base64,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" alt=""><div class="sym-row"><span class="sym" aria-hidden="true"><span class="icon icon-chart-column"></span></span><h3>Facts</h3></div><span class="kind">Statistics or research</span><p>The top of your KPI tree and its number, your pipeline founder, scary bits you put first</p></div>
@@ -2298,7 +2391,7 @@ html.is-print:not(.show-all) .media-split:has(> [data-hold]), .media-split:has(>
 <p class="readout-also">Nothing about the maps, the stop lines or how anyone is doing</p>
 <div class="asks is-bold"><span><i class="icon icon-hammer" aria-hidden="true"></i>What did you do?</span><span><i class="icon icon-lightbulb" aria-hidden="true"></i>What did you learn?</span><span><i class="icon icon-handshake" aria-hidden="true"></i>How can we help?</span></div>
 </div>
-<footer class="prov">Photos on Pixabay: lil_foot_, 6689062, Surprising_Media, tranmautritam.</footer>
+<footer class="prov">Photos on Pixabay: <a class="cite" href="https://pixabay.com/photos/open-book-library-education-read-1428428/">lil_foot_</a>, <a class="cite" href="https://pixabay.com/photos/financial-analytics-blur-business-2860753/">6689062</a>, <a class="cite" href="https://pixabay.com/photos/people-woman-mother-daughter-7469420/">Surprising_Media</a>, <a class="cite" href="https://pixabay.com/photos/iphone-hand-phone-mobile-phone-5537230/">tranmautritam</a>.</footer>
 </section>
 
 <section class="slide" data-archetype="divider" data-chapter="Size it: who funds the tail" data-gist="Size it: who funds">
@@ -2342,7 +2435,7 @@ html.is-print:not(.show-all) .media-split:has(> [data-hold]), .media-split:has(>
   </div>
   <div class="content" style="display:grid;grid-template-rows:minmax(0,1fr) auto;gap:18px;min-height:0"><div class="fx" data-explore="state" data-state="fund=100 own=10"><div class="fx-t"><span class="fx-l">The fund wants back</span><b data-when="fund=100">€100m</b><b data-when="fund=300">€300m</b><span class="fx-b room-only"><button data-set="fund=100">€100m</button><button data-set="fund=300">€300m</button></span></div><span class="fx-op">÷</span><div class="fx-t"><span class="fx-l">It owns when it sells</span><b data-when="own=5">5%</b><b data-when="own=10">10%</b><b data-when="own=20">20%</b><span class="fx-b room-only"><button data-set="own=5">5%</button><button data-set="own=10">10%</button><button data-set="own=20">20%</button></span></div><span class="fx-op">=</span><div class="fx-t fx-res"><span class="fx-l">One company must be worth</span><b data-when="fund=100 own=5">€2bn</b><b data-when="fund=100 own=10">€1bn</b><b data-when="fund=100 own=20">€500m</b><b data-when="fund=300 own=5">€6bn</b><b data-when="fund=300 own=10">€3bn</b><b data-when="fund=300 own=20">€1.5bn</b></div></div><div class="sbx"><div class="sbx-c sbx-s"><img src="media/m01-avalanche.jpg" alt=""><p><b>Startup</b> built to grow, each customer brings the next. It can return a fund</p></div><div class="sbx-c"><img src="media/m01-barbershop.jpg" alt=""><p><b>Small business</b> built for profit, each sale starts from zero. Nobody asks it this</p></div></div></div>
   <div class="takeaway"><span class="label">Research</span><p>"The probabilities of success are low, extremely skewed, and unknowable until an investment is made"</p></div>
-  <footer class="prov" data-kind="Illustrative">Photos: _anaposa_ and ClickerHappy on Pixabay. Quote: <a class="cite" href="https://doi.org/10.1257/jep.28.3.25">Kerr, Nanda &amp; Rhodes-Kropf (2014), Entrepreneurship as experimentation</a>. <span class="derive" style="display:inline;padding:0;background:none;border:0;font-size:inherit;line-height:inherit"><a class="derive-link" href="#m12-derive-fund-return" style="font-size:inherit">Full derivation</a></span>.</footer>
+  <footer class="prov" data-kind="Illustrative">Photos: <a class="cite" href="https://pixabay.com/photos/avalanche-lawine-winter-snow-4967568/">_anaposa_</a> and <a class="cite" href="https://pixabay.com/photos/barber-chair-salon-hairdresser-1453064/">ClickerHappy</a> on Pixabay. Quote: <a class="cite" href="https://doi.org/10.1257/jep.28.3.25">Kerr, Nanda &amp; Rhodes-Kropf (2014), Entrepreneurship as experimentation</a>. <span class="derive" style="display:inline;padding:0;background:none;border:0;font-size:inherit;line-height:inherit"><a class="derive-link" href="#m12-derive-fund-return" style="font-size:inherit">Full derivation</a></span>.</footer>
   </section>
 
 <section id="m12-every-round-sells-a-slice" class="slide" data-archetype="claim" data-chapter="Size it: who funds the tail" data-gist="Dilution by round">
@@ -2359,7 +2452,7 @@ html.is-print:not(.show-all) .media-split:has(> [data-hold]), .media-split:has(>
       <div class="fs-row"><span>After Series B</span><div class="fs-track"><div class="fs-f" style="--w15:61%;--w18:55%;--w20:51%"><i data-when="slice=15">61%</i><i data-when="slice=18">55%</i><i data-when="slice=20">51%</i></div><div class="fs-i"><i data-when="slice=15">39%</i><i data-when="slice=18">45%</i><i data-when="slice=20">49%</i></div></div></div>
       <div class="fs-row"><span>After Series C</span><div class="fs-track"><div class="fs-f" style="--w15:52%;--w18:45%;--w20:41%"><i data-when="slice=15">52%</i><i data-when="slice=18">45%</i><i data-when="slice=20">41%</i></div><div class="fs-i"><i data-when="slice=15">48%</i><i data-when="slice=18">55%</i><i data-when="slice=20">59%</i></div></div></div>
       <div class="xctl room-only" style="justify-content:flex-start;margin-left:226px"><button data-set="slice=15">15% a round</button><button data-set="slice=18">18%</button><button data-set="slice=20">20%</button></div>
-      <div class="derive" data-let="slice=18% rounds=4"><span class="derive-label">The maths</span><div class="derive-body"><div class="derive-col"><p class="derive-rule"><var>founders</var> = 100% × (1 − <var>slice</var>)<sup><var>rounds</var></sup></p><p class="derive-calc">100% × <span data-calc="1-slice">0.82</span><sup data-calc="rounds">4</sup> = <b data-calc="(1-slice)**rounds">45%</b> after Series C</p></div></div><a class="derive-link" href="#m12-derive-dilution">Full derivation <i class="icon icon-arrow" aria-hidden="true"></i></a></div>
+      <div class="derive" data-let="slice=18% rounds=4"><span class="derive-label">The maths</span><div class="derive-body"><div class="eq"><span class="t"><b data-calc="1">100%</b><i>founding</i></span><span class="op">×</span><span class="t"><b><span data-calc="1-slice">0.82</span><sup data-calc="rounds">4</sup></b><i>4 rounds</i></span><span class="op">=</span><span class="t res"><b data-calc="(1-slice)**rounds">45%</b><i>you keep</i></span></div></div><a class="derive-link" href="#m12-derive-dilution">Full derivation <i class="icon icon-arrow" aria-hidden="true"></i></a></div>
     </div>
     <div class="fs-note">
       <p data-when="slice=18"><b>18%</b>, the median at seed and Series A. Each round you keep 82%</p>
@@ -2381,7 +2474,7 @@ html.is-print:not(.show-all) .media-split:has(> [data-hold]), .media-split:has(>
     <h2 class="title">Valuation decides how much of your company you <span class="mark">sell</span></h2>
     <p class="sub">Ownership = investment ÷ post-money</p>
   </div>
-  <div class="content" style="display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center"><div style="display:grid;gap:10px"><p style="font-size:28px;line-height:1.25"><b>Pre-money</b>, what the company is worth before the money comes in.</p><p style="font-size:28px;line-height:1.25"><b>Post-money</b>, pre-money plus the new money.</p><p style="font-size:28px;line-height:1.3;color:var(--muted-foreground)">What drives it? Team, market, traction, moat, the market mood and your leverage.</p><div class="derive" data-let="pre=4000000 inv=1000000"><span class="derive-label">The maths</span><div class="derive-body"><div class="derive-col"><p class="derive-rule"><var>ownership</var> = <var>investment</var> ÷ <var>post-money</var></p><p class="derive-calc"><span>€<span data-calc="(inv)/1000000">1</span>m</span> ÷ <span>€<span data-calc="(pre+inv)/1000000">5</span>m</span> = <b data-calc="inv/(pre+inv)">20%</b></p></div></div><a class="derive-link" href="#m12-derive-dilution">Full derivation <i class="icon icon-arrow" aria-hidden="true"></i></a></div></div><div style="display:grid;gap:30px;justify-items:center"><div class="donuts" style="--donut:190px"><div class="donut" style="--v:20"><b>20%</b><span>Investor</span></div><div class="donut is-context" style="--v:80"><b>80%</b><span>You</span></div></div><div class="sticky"><div class="calc"><span class="r">Pre-money</span><span>€4m</span><span class="r">Investment</span><span>€1m</span><span class="r">Post-money</span><span>€5m</span><span class="r sum">Investor owns</span><span class="sum">1 ÷ 5 = 20%</span></div></div></div></div>
+  <div class="content" style="display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center"><div style="display:grid;gap:10px"><p style="font-size:28px;line-height:1.25"><b>Pre-money</b>, what the company is worth before the money comes in.</p><p style="font-size:28px;line-height:1.25"><b>Post-money</b>, pre-money plus the new money.</p><p style="font-size:28px;line-height:1.3;color:var(--muted-foreground)">What drives it? Team, market, traction, moat, the market mood and your leverage.</p><div class="derive" data-let="pre=4000000 inv=1000000" style="grid-template-columns:minmax(0,1fr);row-gap:6px;padding:14px 22px;min-width:0"><span class="derive-label">The maths</span><div class="derive-body"><div class="eq"><span class="t"><b>€<span data-calc="(inv)/1000000">1</span>m</b><i>investment</i></span><span class="op">÷</span><span class="t"><b>€<span data-calc="(pre+inv)/1000000">5</span>m</b><i>post-money</i></span><span class="op">=</span><span class="t res"><b data-calc="inv/(pre+inv)">20%</b><i>investor owns</i></span></div></div><a class="derive-link" href="#m12-derive-dilution">Full derivation <i class="icon icon-arrow" aria-hidden="true"></i></a></div></div><div style="display:grid;gap:30px;justify-items:center"><div class="donuts" style="--donut:190px"><div class="donut" style="--v:20"><b>20%</b><span>Investor</span></div><div class="donut is-context" style="--v:80"><b>80%</b><span>You</span></div></div><div class="sticky"><div class="calc"><span class="r">Pre-money</span><span>€4m</span><span class="r">Investment</span><span>€1m</span><span class="r">Post-money</span><span>€5m</span><span class="r sum">Investor owns</span><span class="sum">1 ÷ 5 = 20%</span></div></div></div></div>
   <footer class="prov" data-kind="Bastian">Valuation basics, a worked example.</footer>
   </section>
 
@@ -2392,7 +2485,7 @@ html.is-print:not(.show-all) .media-split:has(> [data-hold]), .media-split:has(>
     <p class="sub">Five of the twelve on a typical term sheet. Get a startup lawyer</p>
   </div>
   <div class="content media-split" style="--media-w: 560px"><table style="border-collapse:collapse;width:100%"><tbody><tr><td style="font:800 32px Inter,sans-serif;padding:14px 18px;color:var(--primary);width:300px">Liquidation preference</td><td style="font:500 30px/1.3 Inter,sans-serif;padding:14px 18px">1× non-participating is standard. Avoid 2× or participating</td></tr><tr><td style="font:800 32px Inter,sans-serif;padding:14px 18px;color:var(--primary);width:300px">Anti-dilution</td><td style="font:500 30px/1.3 Inter,sans-serif;padding:14px 18px">Weighted average is fair. Full ratchet is harsh</td></tr><tr><td style="font:800 32px Inter,sans-serif;padding:14px 18px;color:var(--primary);width:300px">Option pool</td><td style="font:500 30px/1.3 Inter,sans-serif;padding:14px 18px">Negotiate whether it comes out of the pre-money</td></tr><tr><td style="font:800 32px Inter,sans-serif;padding:14px 18px;color:var(--primary);width:300px">Board</td><td style="font:500 30px/1.3 Inter,sans-serif;padding:14px 18px">Aim for a founder majority early</td></tr><tr><td style="font:800 32px Inter,sans-serif;padding:14px 18px;color:var(--primary);width:300px">Vesting</td><td style="font:500 30px/1.3 Inter,sans-serif;padding:14px 18px">Four years with a one-year cliff is common</td></tr></tbody></table><figure class="photo-tile" style="height:100%"><img src="media/m12-term-sheet.jpg" alt="Hands around a table, one pointing a pen at a printed contract while others read along"></figure></div>
-  <footer class="prov" data-kind="Bastian">Term sheet essentials, five of twelve terms. 1× in 98% of deals, non-participating in 96%, <a class="cite" href="https://www.cooley.com/news/insight/2026/2026-02-09-q4-2025-venture-financing-report">Cooley (2026)</a>, 221 deals in Q4 2025. Go deeper: Feld and Mendelson (2019), <i>Venture deals</i>. Photo: AymaneJed on Pixabay.</footer>
+  <footer class="prov" data-kind="Bastian">Term sheet essentials, five of twelve terms. 1× in 98% of deals, non-participating in 96%, <a class="cite" href="https://www.cooley.com/news/insight/2026/2026-02-09-q4-2025-venture-financing-report">Cooley (2026)</a>, 221 deals in Q4 2025. Go deeper: <a class="cite" href="https://www.wiley.com/en-us/Venture+Deals%3A+Be+Smarter+Than+Your+Lawyer+and+Venture+Capitalist%2C+4th+Edition-p-9781119594826">Feld and Mendelson (2019), <i>Venture deals</i></a>. Photo: <a class="cite" href="https://pixabay.com/photos/laptop-office-hand-writing-3196481/">AymaneJed</a> on Pixabay.</footer>
   </section>
 
 <section class="slide" data-archetype="retrieval" data-variant="question" data-chapter="Size it: who funds the tail" data-gist="Check-in: return fund">
@@ -2511,14 +2604,14 @@ html.is-print:not(.show-all) .media-split:has(> [data-hold]), .media-split:has(>
   <footer class="prov" data-kind="Data"><a class="cite" href="https://thenextweb.com/eu/2011/07/14/spotify-the-story-so-far/">Sawers, P. (2011, July 14). Spotify, the story so far. <i>The Next Web</i></a>. <a class="cite" href="https://www.deepl.com/en/press-release/deepl-to-open-first-us-office-as-adoption-in-the-market-soars">DeepL (2024, February 22)</a>, first US office, US its third-largest market. <a class="cite" href="https://www.indexventures.com/winning-in-the-us/">Index Ventures (2025). <i>Winning in the US</i></a>. Logos are trademarks of their owners. <a class="cite" href="https://doi.org/10.2307/1556419">Autio et al. (2000) </a>on early entry, <a class="cite" href="https://doi.org/10.1057/palgrave.jibs.8400264">Mudambi &amp; Zahra (2007, 275 UK firms) </a>on survival.</footer>
   </section>
 
-<section class="slide" data-archetype="claim" data-chapter="Grow it: how big can it get?" data-gist="Home carries €1m">
+<section id="m12-home-carries-the-first-1m" class="slide" data-archetype="claim" data-chapter="Grow it: how big can it get?" data-gist="Home carries €1m">
   <div class="head">
     <span class="label">The trajectory</span>
     <h2 class="title">Home carries the first €1m, not the <span class="mark">next tenfold</span></h2>
     <p class="sub">Revenue on a log scale. Not a scientific chart</p>
   </div>
   <div class="content diagram"><svg viewBox="0 0 1640 620" role="img" aria-label="Two revenue curves on a log scale. Both reach one million euros at home, then the home-only curve flattens under a ceiling while the global one keeps rising" style="display:block;width:100%;height:auto;max-height:540px;margin:0 auto"><path d="M180 540 L1600 540" style="stroke:var(--border);stroke-width:2;fill:none"/><text x="160" y="550" text-anchor="end" style="fill:var(--muted-foreground);font-size:30px;font-weight:700;font-family:Inter,sans-serif">€10k</text><path d="M180 420 L1600 420" style="stroke:var(--border);stroke-width:2;fill:none"/><text x="160" y="430" text-anchor="end" style="fill:var(--muted-foreground);font-size:30px;font-weight:700;font-family:Inter,sans-serif">€100k</text><path d="M180 300 L1600 300" style="stroke:var(--border);stroke-width:2;fill:none"/><text x="160" y="310" text-anchor="end" style="fill:var(--muted-foreground);font-size:30px;font-weight:700;font-family:Inter,sans-serif">€1m</text><path d="M180 180 L1600 180" style="stroke:var(--border);stroke-width:2;fill:none"/><text x="160" y="190" text-anchor="end" style="fill:var(--muted-foreground);font-size:30px;font-weight:700;font-family:Inter,sans-serif">€10m</text><path d="M180 60 L1600 60" style="stroke:var(--border);stroke-width:2;fill:none"/><text x="160" y="70" text-anchor="end" style="fill:var(--muted-foreground);font-size:30px;font-weight:700;font-family:Inter,sans-serif">€100m</text><path d="M180 221.99999999999994 L1600 221.99999999999994" style="stroke:var(--diagram-magenta);stroke-width:4;fill:none;stroke-dasharray:14 10"/><text x="1600" y="205.99999999999994" text-anchor="end" style="fill:var(--diagram-magenta);font-size:30px;font-weight:800;font-family:Inter,sans-serif">home-market ceiling</text><path d="M200 528.0 C 500 431.99999999999994, 700 348.00000000000006, 900 300.0 S 1300 131.99999999999994, 1580 71.99999999999994" style="stroke:var(--primary);stroke-width:7;fill:none"/><path d="M200 528.0 C 500 431.99999999999994, 700 348.00000000000006, 900 300.0 S 1300 234.0, 1580 225.59999999999997" style="stroke:var(--context-foreground);stroke-width:7;fill:none;stroke-dasharray:14 10"/><text x="1130" y="156.0" text-anchor="end" style="fill:var(--primary);font-size:32px;font-weight:800;font-family:Inter,sans-serif">built for global</text><text x="1580" y="275.59999999999997" text-anchor="end" style="fill:var(--context-foreground);font-size:32px;font-weight:800;font-family:Inter,sans-serif">built for home only</text><circle cx="900" cy="300.0" r="12" style="fill:var(--foreground)"/><text x="870" y="274.0" text-anchor="end" style="fill:var(--foreground);font-size:30px;font-weight:800;font-family:Inter,sans-serif">€1m, home is enough</text><text x="890" y="600" text-anchor="middle" style="fill:var(--muted-foreground);font-size:28px;font-weight:600;font-family:Inter,sans-serif">years</text></svg></div>
-  <footer class="prov" data-kind="Illustrative">Curves and ceiling are illustrative, after the log chart of Kickoff (M00).</footer>
+  <footer class="prov" data-kind="Illustrative">Curves and ceiling are illustrative, after the log chart of <a class="cite" href="../00-kickoff/M00_Lecture_No-Bullshit-Entrepreneurship.html#m00-how-long-do-you-want-to-take">Kickoff (M00)</a>.</footer>
   </section>
 
 <section class="slide" data-archetype="framework" data-chapter="Grow it: how big can it get?" data-gist="Five things from day one">
@@ -2552,7 +2645,7 @@ html.is-print:not(.show-all) .media-split:has(> [data-hold]), .media-split:has(>
     <figure class="photo-tile"><img src="media/m12-amsterdam.jpg" alt="Tall brick houses along a canal in Amsterdam under a blue sky"><div class="cap"><b>The Netherlands</b><span>One made-up team's second market</span></div></figure>
   </div>
   <div class="timer" data-timer="4"></div>
-  <footer class="prov" data-kind="Illustrative">Made-up example. Homework 12, move 5. Photo: millionairemob on Pixabay.</footer>
+  <footer class="prov" data-kind="Illustrative">Made-up example. Homework 12, move 5. Photo: <a class="cite" href="https://pixabay.com/photos/amsterdam-canal-europe-holland-4045137/">millionairemob</a> on Pixabay.</footer>
   </section>
 
 <section id="m12-grow-it-design-global-launch-at-home" class="slide" data-archetype="claim" data-chapter="Grow it: how big can it get?" data-gist="Answers: grow it">
@@ -2624,7 +2717,7 @@ html.is-print:not(.show-all) .media-split:has(> [data-hold]), .media-split:has(>
 <section id="m12-work-out-yours-in-three-minutes" class="slide" data-archetype="workshop" data-chapter="Fund it: raise or don't" data-gist="Now you: alive or dead">
   <div class="head">
     <span class="label">Now you · alone or as a team · 3 minutes</span>
-    <h2 class="title">Work out <span class="mark">yours</span> in three minutes</h2>
+    <h2 class="title">Work out <span class="mark">yours</span> in 3 minutes</h2>
   </div>
   <div class="content" style="display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center">
     <div class="wcards" style="--cols: 1"><div class="wcard">
@@ -2728,7 +2821,7 @@ The KPI Tracker from framework 06, one row per metric and one column per date. T
       <div class="xctl room-only" style="grid-column:1/-1;justify-content:flex-start"><button data-set="g=30">30% a month</button><button data-set="g=15">15%</button><button data-set="g=10">10%</button></div>
       <div class="dax-v" data-when="g=30" data-let="g=30%" style="display:contents"><table><thead><tr><th>Month</th><th>Revenue</th><th>Costs</th><th>Cash</th></tr></thead><tbody><tr><td>1</td><td data-calc="rev*(1+g)**0">€2,000</td><td data-calc="cost">€5,000</td><td data-calc="cash-cost*1+rev*((1+g)**1-1)/g">€7,000</td></tr><tr><td>2</td><td data-calc="rev*(1+g)**1">€2,600</td><td data-calc="cost">€5,000</td><td data-calc="cash-cost*2+rev*((1+g)**2-1)/g">€4,600</td></tr><tr><td>3</td><td data-calc="rev*(1+g)**2">€3,380</td><td data-calc="cost">€5,000</td><td data-calc="cash-cost*3+rev*((1+g)**3-1)/g">€2,980</td></tr><tr><td>4</td><td data-calc="rev*(1+g)**3">€4,394</td><td data-calc="cost">€5,000</td><td data-calc="cash-cost*4+rev*((1+g)**4-1)/g">€2,374</td></tr><tr class="hit"><td>5</td><td data-calc="rev*(1+g)**4">€5,712</td><td data-calc="cost">€5,000</td><td data-calc="cash-cost*5+rev*((1+g)**5-1)/g">€3,086</td></tr></tbody></table><div class="verdict alive"><b>Alive</b><p>Revenue meets costs in month <span data-calc="ceil(log(cost/rev)/log(1+g))+1">5</span>. Cash never falls below €2,374</p></div></div><div class="dax-v" data-when="g=15" data-let="g=15%" style="display:contents"><table><thead><tr><th>Month</th><th>Revenue</th><th>Costs</th><th>Cash</th></tr></thead><tbody><tr><td>1</td><td data-calc="rev*(1+g)**0">€2,000</td><td data-calc="cost">€5,000</td><td data-calc="cash-cost*1+rev*((1+g)**1-1)/g">€7,000</td></tr><tr><td>2</td><td data-calc="rev*(1+g)**1">€2,300</td><td data-calc="cost">€5,000</td><td data-calc="cash-cost*2+rev*((1+g)**2-1)/g">€4,300</td></tr><tr><td>3</td><td data-calc="rev*(1+g)**2">€2,645</td><td data-calc="cost">€5,000</td><td data-calc="cash-cost*3+rev*((1+g)**3-1)/g">€1,945</td></tr><tr><td>4</td><td data-calc="rev*(1+g)**3">€3,042</td><td data-calc="cost">€5,000</td><td class="neg" data-calc="cash-cost*4+rev*((1+g)**4-1)/g">−€13</td></tr><tr><td>5</td><td data-calc="rev*(1+g)**4">€3,498</td><td data-calc="cost">€5,000</td><td class="neg" data-calc="cash-cost*5+rev*((1+g)**5-1)/g">−€1,515</td></tr></tbody></table><div class="verdict dead"><b>Dead in month 4</b><p>The cash runs out before revenue meets costs. Cut costs or sell more now. A raise from here is a raise to survive</p></div></div><div class="dax-v" data-when="g=10" data-let="g=10%" style="display:contents"><table><thead><tr><th>Month</th><th>Revenue</th><th>Costs</th><th>Cash</th></tr></thead><tbody><tr><td>1</td><td data-calc="rev*(1+g)**0">€2,000</td><td data-calc="cost">€5,000</td><td data-calc="cash-cost*1+rev*((1+g)**1-1)/g">€7,000</td></tr><tr><td>2</td><td data-calc="rev*(1+g)**1">€2,200</td><td data-calc="cost">€5,000</td><td data-calc="cash-cost*2+rev*((1+g)**2-1)/g">€4,200</td></tr><tr><td>3</td><td data-calc="rev*(1+g)**2">€2,420</td><td data-calc="cost">€5,000</td><td data-calc="cash-cost*3+rev*((1+g)**3-1)/g">€1,620</td></tr><tr><td>4</td><td data-calc="rev*(1+g)**3">€2,662</td><td data-calc="cost">€5,000</td><td class="neg" data-calc="cash-cost*4+rev*((1+g)**4-1)/g">−€718</td></tr><tr><td>5</td><td data-calc="rev*(1+g)**4">€2,928</td><td data-calc="cost">€5,000</td><td class="neg" data-calc="cash-cost*5+rev*((1+g)**5-1)/g">−€2,790</td></tr></tbody></table><div class="verdict dead"><b>Dead in month 4</b><p>The cash runs out before revenue meets costs. Cut costs or sell more now. A raise from here is a raise to survive</p></div></div>
     </div>
-    <div class="derive" data-let="g=30%"><span class="derive-label">The maths</span><div class="derive-body"><div class="derive-col"><p class="derive-rule"><var>cash</var> next month = <var>cash</var> − <var>costs</var> + <var>revenue</var></p><p class="derive-calc"><span data-calc="cash-cost*4+rev*((1+g)**4-1)/g">€2,374</span> − <span data-calc="cost">€5,000</span> + <span data-calc="rev*(1+g)**4">€5,712</span> = <b data-calc="cash-cost*5+rev*((1+g)**5-1)/g">€3,086</b> in month 5</p></div><div class="derive-col"><p class="derive-rule"><var>a week</var> = (1 + <var>a month</var>)<sup>12 ÷ 52</sup> − 1</p><p class="derive-calc"><span data-calc="g">30%</span> a month = <b data-calc="(1+g)**(12/52)-1">6.2%</b> a week</p></div></div><a class="derive-link" href="../11-founder-health/M11_Lecture_Founder-Health.html#m11-derive-runway">Full derivation <i class="icon icon-arrow" aria-hidden="true"></i></a></div>
+    <div class="derive" data-let="g=30%"><span class="derive-label">The maths</span><div class="derive-body"><div class="eq"><span class="t"><b data-calc="cash-cost*4+rev*((1+g)**4-1)/g">€2,374</b><i>cash, month 4</i></span><span class="op">−</span><span class="t"><b data-calc="cost">€5,000</b><i>costs</i></span><span class="op">+</span><span class="t"><b data-calc="rev*(1+g)**4">€5,712</b><i>revenue</i></span><span class="op">=</span><span class="t res"><b data-calc="cash-cost*5+rev*((1+g)**5-1)/g">€3,086</b><i>cash, month 5</i></span></div><div class="eq"><span class="t"><b><span data-calc="1+g">1.3</span><sup>12 ÷ 52</sup> − 1</b><i>30% a month</i></span><span class="op">=</span><span class="t res"><b data-calc="(1+g)**(12/52)-1">6.2%</b><i>a week</i></span></div></div><a class="derive-link" href="../11-founder-health/M11_Lecture_Founder-Health.html#m11-derive-runway">Full derivation <i class="icon icon-arrow" aria-hidden="true"></i></a></div>
   </div>
   <footer class="prov" data-kind="Illustrative">The sheet of "Work out yours", <a href="https://github.com/BaNburger/AmbitiousEntrepreneurship/blob/main/frameworks/04_Default_Alive_Calculator.md">Default alive (Framework 04)</a>, worked month by month. Numbers made up.</footer>
   </section>
@@ -2752,7 +2845,7 @@ The KPI Tracker from framework 06, one row per metric and one column per date. T
     <h2 class="title">Growth pays when a customer returns <span class="mark">three times</span> its cost</h2>
     <p class="sub">Rules of thumb, not laws</p>
   </div>
-  <div class="content dv-chart"><svg viewBox="0 0 1640 420" role="img" aria-label="Customer acquisition cost bar one third the length of the lifetime value bar, payback under 12 months" style="display:block;width:100%;height:auto"><rect x="0" y="60" width="300" height="110" rx="12" style="fill:var(--context)"/><text x="24" y="130" text-anchor="start" style="fill:var(--context-foreground);font-size:36px;font-weight:800;font-family:Inter,sans-serif">€300</text><text x="330" y="130" text-anchor="start" style="fill:var(--foreground);font-size:34px;font-weight:700;font-family:Inter,sans-serif">What a customer costs you to win (CAC)</text><rect x="0" y="220" width="940" height="110" rx="12" style="fill:var(--primary)"/><text x="24" y="290" text-anchor="start" style="fill:var(--primary-foreground);font-size:36px;font-weight:800;font-family:Inter,sans-serif">€940</text><text x="970" y="268" text-anchor="start" style="fill:var(--foreground);font-size:34px;font-weight:700;font-family:Inter,sans-serif">What they pay over their lifetime,</text><text x="970" y="312" text-anchor="start" style="fill:var(--foreground);font-size:34px;font-weight:700;font-family:Inter,sans-serif">after serving costs (LTV)</text><text x="0" y="404" text-anchor="start" style="fill:var(--primary);font-size:34px;font-weight:800;font-family:Inter,sans-serif">Payback, the months until a customer has paid back their CAC, under 12</text></svg><div class="derive" data-let="price=49 margin=80% months=24 cac=300"><span class="derive-label">The maths</span><div class="derive-body"><div class="derive-col"><p class="derive-rule"><var>lifetime value</var> = <var>price</var> × <var>margin</var> × <var>months</var></p><p class="derive-calc"><span data-calc="price">€49</span> × <span data-calc="margin">80%</span> × <span data-calc="months">24</span> = about <b data-calc="round(price*margin*months,-1)">€940</b>, over <span data-calc="round(price*margin*months/cac)">3</span>× <span data-calc="cac">€300</span></p></div><div class="derive-col"><p class="derive-rule"><var>payback</var> = <var>cost to win</var> ÷ (<var>price</var> × <var>margin</var>)</p><p class="derive-calc"><span data-calc="cac">€300</span> ÷ (<span data-calc="price">€49</span> × <span data-calc="margin">80%</span>) = <b data-calc="ceil(cac/(price*margin))">8</b> months</p></div></div><a class="derive-link" href="../10-product-management/M10_Lecture_Product-Management.html#m10-derive-ltv">Full derivation <i class="icon icon-arrow" aria-hidden="true"></i></a></div></div>
+  <div class="content dv-chart"><svg viewBox="0 50 1640 366" role="img" aria-label="Customer acquisition cost bar one third the length of the lifetime value bar, payback under 12 months" style="display:block;width:100%;height:auto"><rect x="0" y="60" width="300" height="110" rx="12" style="fill:var(--context)"/><text x="24" y="130" text-anchor="start" style="fill:var(--context-foreground);font-size:36px;font-weight:800;font-family:Inter,sans-serif">€300</text><text x="330" y="130" text-anchor="start" style="fill:var(--foreground);font-size:34px;font-weight:700;font-family:Inter,sans-serif">What a customer costs you to win (CAC)</text><rect x="0" y="220" width="940" height="110" rx="12" style="fill:var(--primary)"/><text x="24" y="290" text-anchor="start" style="fill:var(--primary-foreground);font-size:36px;font-weight:800;font-family:Inter,sans-serif">€940</text><text x="970" y="268" text-anchor="start" style="fill:var(--foreground);font-size:34px;font-weight:700;font-family:Inter,sans-serif">What they pay over their lifetime,</text><text x="970" y="312" text-anchor="start" style="fill:var(--foreground);font-size:34px;font-weight:700;font-family:Inter,sans-serif">after serving costs (LTV)</text><text x="0" y="404" text-anchor="start" style="fill:var(--primary);font-size:34px;font-weight:800;font-family:Inter,sans-serif">Payback, the months until a customer has paid back their CAC, under 12</text></svg><div class="derive" data-let="price=49 margin=80% months=24 cac=300"><span class="derive-label">The maths</span><div class="derive-body"><div class="eq"><span class="t"><b data-calc="price">€49</b><i>a month</i></span><span class="op">×</span><span class="t"><b data-calc="margin">80%</b><i>margin</i></span><span class="op">×</span><span class="t"><b data-calc="months">24</b><i>months</i></span><span class="op">=</span><span class="t res"><b data-calc="round(price*margin*months,-1)">€940</b><i>lifetime value</i></span><span class="op then">÷</span><span class="t"><b data-calc="cac">€300</b><i>cost to win</i></span><span class="op">=</span><span class="t res"><b data-calc="round(price*margin*months/cac)">3×</b><i>returned</i></span></div><div class="eq"><span class="t"><b data-calc="cac">€300</b><i>cost to win</i></span><span class="op">÷</span><span class="t"><b>(<span data-calc="price">€49</span> × <span data-calc="margin">80%</span>)</b><i>margin a month</i></span><span class="op">=</span><span class="t res"><b data-calc="ceil(cac/(price*margin))">8</b><i>months to repay</i></span></div></div><a class="derive-link" href="../10-product-management/M10_Lecture_Product-Management.html#m10-derive-ltv">Full derivation <i class="icon icon-arrow" aria-hidden="true"></i></a></div></div>
   <footer class="prov" data-kind="Bastian">Unit economics, rules of thumb from practice, LTV at least 3× CAC, payback under 12 months. No study found. Example made up.</footer>
   </section>
 
@@ -2767,7 +2860,7 @@ The KPI Tracker from framework 06, one row per metric and one column per date. T
     <div><img src="media/m01-avalanche.jpg" alt="A powder avalanche rolling down a rocky mountain"><div><h3>Startup <span>· an avalanche</span></h3><ul><li>Each customer brings the next</li><li>Growth first, often at a loss</li><li>Outside money pays for the bet</li></ul></div></div>
   </div>
   <div class="takeaway"><span class="label">Rule of thumb</span><p>Take venture capital only for the growth step that needs it, the avalanche</p></div>
-  <footer class="prov" data-kind="Framework">Re-shown from Team foundations (M01), after <a class="cite" href="https://paulgraham.com/growth.html">Graham, P. (2012). Startup = growth</a>. Photos: ClickerHappy and _anaposa_ on Pixabay.</footer>
+  <footer class="prov" data-kind="Framework">Re-shown from Team foundations (M01), after <a class="cite" href="https://paulgraham.com/growth.html">Graham, P. (2012). Startup = growth</a>. Photos: <a class="cite" href="https://pixabay.com/photos/barber-chair-salon-hairdresser-1453064/">ClickerHappy</a> and <a class="cite" href="https://pixabay.com/photos/avalanche-lawine-winter-snow-4967568/">_anaposa_</a> on Pixabay.</footer>
   </section>
 
 <section id="m12-first-time-founders-want-an-investor" class="slide" data-archetype="claim" data-chapter="Fund it: raise or don't" data-gist="First vs. second-timers">
@@ -2779,7 +2872,7 @@ The KPI Tracker from framework 06, one row per metric and one column per date. T
   <div class="content px">
     <div class="diagram"><svg viewBox="0 0 1200 470" role="img" aria-label="What investors aim to earn a year, against a bank loan, to scale. Bank loan to a small firm 4 percent. Venture capital before an IPO 25 to 35 percent, second stage 35 to 50, first stage 40 to 60, start-up 50 to 70 percent" style="display:block;width:100%;height:auto;max-height:344px"><path d="M360 10 L360 392" style="stroke:var(--border);stroke-width:2;stroke-dasharray:6 8"/><text x="360" y="430" text-anchor="middle" style="fill:var(--muted-foreground);font-size:33px;font-weight:600;font-family:Inter,sans-serif">0%</text><path d="M450 10 L450 392" style="stroke:var(--border);stroke-width:2;stroke-dasharray:6 8"/><text x="450" y="430" text-anchor="middle" style="fill:var(--muted-foreground);font-size:33px;font-weight:600;font-family:Inter,sans-serif">10%</text><path d="M540 10 L540 392" style="stroke:var(--border);stroke-width:2;stroke-dasharray:6 8"/><text x="540" y="430" text-anchor="middle" style="fill:var(--muted-foreground);font-size:33px;font-weight:600;font-family:Inter,sans-serif">20%</text><path d="M630 10 L630 392" style="stroke:var(--border);stroke-width:2;stroke-dasharray:6 8"/><text x="630" y="430" text-anchor="middle" style="fill:var(--muted-foreground);font-size:33px;font-weight:600;font-family:Inter,sans-serif">30%</text><path d="M720 10 L720 392" style="stroke:var(--border);stroke-width:2;stroke-dasharray:6 8"/><text x="720" y="430" text-anchor="middle" style="fill:var(--muted-foreground);font-size:33px;font-weight:600;font-family:Inter,sans-serif">40%</text><path d="M810 10 L810 392" style="stroke:var(--border);stroke-width:2;stroke-dasharray:6 8"/><text x="810" y="430" text-anchor="middle" style="fill:var(--muted-foreground);font-size:33px;font-weight:600;font-family:Inter,sans-serif">50%</text><path d="M900 10 L900 392" style="stroke:var(--border);stroke-width:2;stroke-dasharray:6 8"/><text x="900" y="430" text-anchor="middle" style="fill:var(--muted-foreground);font-size:33px;font-weight:600;font-family:Inter,sans-serif">60%</text><path d="M990 10 L990 392" style="stroke:var(--border);stroke-width:2;stroke-dasharray:6 8"/><text x="990" y="430" text-anchor="middle" style="fill:var(--muted-foreground);font-size:33px;font-weight:600;font-family:Inter,sans-serif">70%</text><text x="1190" y="466" text-anchor="end" style="fill:var(--muted-foreground);font-size:33px;font-weight:700;font-family:Inter,sans-serif">% a year, VC as its target</text><text x="340" y="58" text-anchor="end" style="fill:var(--foreground);font-size:33px;font-weight:800;font-family:Inter,sans-serif">Bank loan to €250k</text><rect x="360.0" y="20" width="36.4" height="56" rx="10" style="fill:var(--context)"/><text x="408.4" y="59" text-anchor="start" style="fill:var(--foreground);font-size:33px;font-weight:800;font-family:Inter,sans-serif">4.04%</text><text x="340" y="134" text-anchor="end" style="fill:var(--foreground);font-size:33px;font-weight:600;font-family:Inter,sans-serif">VC, before an IPO</text><rect x="585.0" y="96" width="90.0" height="56" rx="10" style="fill:var(--diagram-purple)"/><text x="1190" y="135" text-anchor="end" style="fill:var(--foreground);font-size:33px;font-weight:800;font-family:Inter,sans-serif">25 to 35%</text><text x="340" y="210" text-anchor="end" style="fill:var(--foreground);font-size:33px;font-weight:600;font-family:Inter,sans-serif">VC, second stage</text><rect x="675.0" y="172" width="135.0" height="56" rx="10" style="fill:var(--diagram-purple)"/><text x="1190" y="211" text-anchor="end" style="fill:var(--foreground);font-size:33px;font-weight:800;font-family:Inter,sans-serif">35 to 50%</text><text x="340" y="286" text-anchor="end" style="fill:var(--foreground);font-size:33px;font-weight:600;font-family:Inter,sans-serif">VC, first stage</text><rect x="720.0" y="248" width="180.0" height="56" rx="10" style="fill:var(--diagram-magenta)"/><text x="1190" y="287" text-anchor="end" style="fill:var(--foreground);font-size:33px;font-weight:800;font-family:Inter,sans-serif">40 to 60%</text><text x="340" y="362" text-anchor="end" style="fill:var(--foreground);font-size:33px;font-weight:800;font-family:Inter,sans-serif">VC, start-up</text><rect x="810.0" y="324" width="180.0" height="56" rx="10" style="fill:var(--diagram-magenta)"/><text x="1190" y="363" text-anchor="end" style="fill:var(--foreground);font-size:33px;font-weight:800;font-family:Inter,sans-serif">50 to 70%</text></svg></div>
     <div class="px-say" style="padding:20px 26px;gap:10px"><h3>And someone always has a say</h3><ul><li>A seat at your board table</li><li>A veto on big decisions</li><li>An exit to deliver, on the fund's clock</li></ul></div>
-  <div class="derive" data-let="stake=20% exit=50000000 cheque=1000000 years=6 rate=4.04%" style="grid-column:1/-1;min-width:0"><span class="derive-label">The maths</span><div class="derive-body"><div class="derive-col"><p class="derive-rule"><var>cost a year</var> = <var>multiple</var><sup>1 ÷ <var>years</var></sup> − 1</p><p class="derive-calc">€<span data-calc="cheque/1000000">1</span>m buys <span data-calc="stake">20%</span>. Sold at €<span data-calc="exit/1000000">50</span>m after <span data-calc="years">6</span> years, that is <span data-calc="stake*exit/cheque">10</span>×, or <b data-calc="(stake*exit/cheque)**(1/years)-1">47%</b> a year</p></div></div><a class="derive-link" href="#m12-derive-price-of-money">Full derivation <i class="icon icon-arrow" aria-hidden="true"></i></a></div></div>
+  <div class="derive" data-let="stake=20% exit=50000000 cheque=1000000 years=6 rate=4.04%" style="grid-column:1/-1;min-width:0"><span class="derive-label">The maths</span><div class="derive-body"><div class="eq"><span class="t"><b data-calc="stake">20%</b><i>stake</i></span><span class="op">×</span><span class="t"><b>€<span data-calc="exit/1000000">50</span>m</b><i>sale</i></span><span class="op">÷</span><span class="t"><b>€<span data-calc="cheque/1000000">1</span>m</b><i>cheque</i></span><span class="op">=</span><span class="t res"><b data-calc="stake*exit/cheque">10×</b><i>returned</i></span></div><div class="eq beside"><span class="t"><b><span data-calc="stake*exit/cheque">10</span><sup>1 ÷ <span data-calc="years">6</span></sup> − 1</b><i>over 6 years</i></span><span class="op">=</span><span class="t res"><b data-calc="(stake*exit/cheque)**(1/years)-1">47%</b><i>a year</i></span></div></div><a class="derive-link" href="#m12-derive-price-of-money">Full derivation <i class="icon icon-arrow" aria-hidden="true"></i></a></div></div>
   <footer class="prov" data-kind="Data">VC targets, <a class="cite" href="https://pages.stern.nyu.edu/~adamodar/pdfiles/papers/younggrowth09.pdf">Damodaran, A. (2009). Valuing young, start-up and growth companies</a>, Table 9.2. Bank loan, new loans to firms up to €250,000, floating, October 2026, <a class="cite" href="https://www.ecb.europa.eu/press/stats/mfi/html/ecb.mir2612~27f1addf40.en.html">ECB (2026, December 2)</a>. Worked example made up.</footer>
   </section>
 
@@ -2814,14 +2907,15 @@ The KPI Tracker from framework 06, one row per metric and one column per date. T
   <div class="head">
     <span class="label">Your day · during a raise · click to explore</span>
     <h2 class="title">A raise takes one founder out for <span class="mark">half a year</span></h2>
-    <p class="sub">Four to six months of investor calls, so the others keep selling</p>
   </div>
-  <div class="content" data-explore="state" data-state="stage=raise" data-cycle="stage:growth,raise" style="display:grid;gap:10px;align-content:center">
-    <div class="xctl room-only"><button data-set="stage=growth">Before the raise</button><button data-set="stage=raise">During the raise</button></div>
+  <div class="content day-stages" data-explore="state" data-state="stage=raise" data-cycle="stage:early,today,growth,raise">
+    <div class="xctl stage-line"><button data-set="stage=early">Months 1 to 6</button><button data-set="stage=today">Customers pay</button><button data-set="stage=growth">Growth phase</button><button data-set="stage=raise">During a raise</button></div>
+    <div data-when="stage=early"><div class="anchor" data-anchor="founder-day" data-active="early"></div></div>
+    <div data-when="stage=today"><div class="anchor" data-anchor="founder-day" data-active=""></div></div>
     <div data-when="stage=growth"><div class="anchor" data-anchor="founder-day" data-active="growth"></div></div>
     <div data-when="stage=raise"><div class="anchor" data-anchor="founder-day" data-active="raise"></div></div>
   </div>
-  <footer class="prov" data-kind="Illustrative">The founders' day of Product management (M10). A picture, not measured.</footer>
+  <footer class="prov" data-kind="Illustrative">The founders' day of <a class="cite" href="../09-prototype-to-product/M09_Lecture_Prototype-to-Product.html#m09-three-founders-one-day">Prototype to product (M09)</a> and <a class="cite" href="../10-product-management/M10_Lecture_Product-Management.html#m10-your-day-by-stage">Product management (M10)</a>. A picture, not measured.</footer>
   </section>
 
 <section id="m12-pace" class="slide" data-archetype="mantra" data-anchor="speed" data-anchor-part="grow" data-big="fast" data-chapter="Fund it: raise or don't" data-gist="Pace: sell through it">
@@ -2892,7 +2986,7 @@ The KPI Tracker from framework 06, one row per metric and one column per date. T
         <p class="transfer-boundary"><b>What would change this?</b> If a credible cost change keeps cash positive until revenue covers all required costs, recalculate the status.</p>
         <nav class="transfer-refs" aria-label="Revisit the reasoning">
           <a href="#m12-default-alive-or-default-dead" data-slide-ref="m12-default-alive-or-default-dead">Default alive or default dead?</a>
-          <a href="#m12-work-out-yours-in-three-minutes" data-slide-ref="m12-work-out-yours-in-three-minutes">Work out yours in three minutes</a>
+          <a href="#m12-work-out-yours-in-three-minutes" data-slide-ref="m12-work-out-yours-in-three-minutes">Work out yours in 3 minutes</a>
         </nav>
       </div>
     </div>
@@ -2993,7 +3087,7 @@ The KPI Tracker from framework 06, one row per metric and one column per date. T
       <ul class="v-ex"><li><span class="nb c-ex">8</span>Team</li><li><span class="nb c-ex">9</span>Financials</li><li><span class="nb c-ex">10</span>Vision, roadmap</li></ul>
     </div>
   </div>
-  <footer class="prov" data-kind="Framework">A problem you want to have, from Finding ideas (M02). Ten slides after <a class="cite" href="https://sequoiacap.com/article/writing-a-business-plan/">Sequoia Capital (2019)</a>.</footer>
+  <footer class="prov" data-kind="Framework">A problem you want to have, from <a class="cite" href="../02-finding-ideas/M02_Lecture_Finding-Ideas.html#m02-pick-the-problem-where-all-three-overlap">Finding ideas (M02)</a>. Ten slides after <a class="cite" href="https://sequoiacap.com/article/writing-a-business-plan/">Sequoia Capital (2019)</a>.</footer>
   </section>
 
 <section class="slide" data-anchor="evidence-pyramid" data-anchor-part="acceleration" data-archetype="build" data-chapter="Pitch it: proof beats promises" data-gist="Ten slides, now proof" data-circle="Kickoff (M00)" data-circle-href="../00-kickoff/M00_Lecture_No-Bullshit-Entrepreneurship.html#m00-the-sequoia-pitch">
@@ -3191,7 +3285,7 @@ The KPI Tracker from framework 06, one row per metric and one column per date. T
   </div>
   <div class="content diagram"><svg viewBox="0 0 1640 520" role="img" aria-label="A fork from your company line to three branches: go, pivot, kill" style="display:block;width:100%;height:auto;max-height:430px;margin:0 auto"><defs><marker id="gpk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--context-foreground)"/></marker></defs><rect x="0" y="190" width="330" height="110" rx="16" style="fill:var(--foreground)"/><text x="165" y="236" text-anchor="middle" style="fill:var(--primary-foreground);font-size:32px;font-weight:800;font-family:Inter,sans-serif">Your company</text><text x="165" y="278" text-anchor="middle" style="fill:var(--primary-foreground);font-size:31px;font-weight:600;font-family:Inter,sans-serif">line first</text><path d="M330 245 C 470 245, 480 90, 600 90" style="stroke:var(--primary);stroke-width:6;fill:none" marker-end="url(#gpk)"/><rect x="620" y="30" width="1020" height="120" rx="16" style="fill:var(--primary)"/><text x="650" y="106" text-anchor="start" style="fill:var(--primary-foreground);font-size:54px;font-weight:800;font-family:Inter,sans-serif">Go</text><text x="860" y="82" text-anchor="start" style="fill:var(--primary-foreground);font-size:31px;font-weight:600;font-family:Inter,sans-serif">Your line held. Plan, next revenue</text><text x="860" y="122" text-anchor="start" style="fill:var(--primary-foreground);font-size:31px;font-weight:600;font-family:Inter,sans-serif">target, next kill line</text><path d="M330 245 C 470 245, 480 260, 600 260" style="stroke:var(--diagram-purple);stroke-width:6;fill:none" marker-end="url(#gpk)"/><rect x="620" y="200" width="1020" height="120" rx="16" style="fill:var(--diagram-purple)"/><text x="650" y="276" text-anchor="start" style="fill:var(--primary-foreground);font-size:54px;font-weight:800;font-family:Inter,sans-serif">Pivot</text><text x="860" y="252" text-anchor="start" style="fill:var(--primary-foreground);font-size:31px;font-weight:600;font-family:Inter,sans-serif">Same company, new bet. Its first</text><text x="860" y="292" text-anchor="start" style="fill:var(--primary-foreground);font-size:31px;font-weight:600;font-family:Inter,sans-serif">kill line written now</text><path d="M330 245 C 470 245, 480 430, 600 430" style="stroke:var(--diagram-magenta);stroke-width:6;fill:none" marker-end="url(#gpk)"/><rect x="620" y="370" width="1020" height="120" rx="16" style="fill:var(--diagram-magenta)"/><text x="650" y="446" text-anchor="start" style="fill:var(--primary-foreground);font-size:54px;font-weight:800;font-family:Inter,sans-serif">Kill</text><text x="860" y="422" text-anchor="start" style="fill:var(--primary-foreground);font-size:31px;font-weight:600;font-family:Inter,sans-serif">Close it well, step by step.</text><text x="860" y="462" text-anchor="start" style="fill:var(--primary-foreground);font-size:31px;font-weight:600;font-family:Inter,sans-serif">A result, if argued</text></svg></div>
   <div class="takeaway"><span class="label">Verdict sheet</span><p>Provisional on Demo Day, confirmed within seven days</p></div>
-  <footer class="prov" data-kind="Bastian">Framework: <a href="https://github.com/BaNburger/AmbitiousEntrepreneurship/blob/main/frameworks/03_Build_Measure_Learn.md#go-pivot-or-kill">Build, measure, learn (Framework 03)</a>. Go, Pivot or Kill (GPK) from The kill decision (M07). Homework 12.</footer>
+  <footer class="prov" data-kind="Bastian">Framework: <a href="https://github.com/BaNburger/AmbitiousEntrepreneurship/blob/main/frameworks/03_Build_Measure_Learn.md#go-pivot-or-kill">Build, measure, learn (Framework 03)</a>. Go, Pivot or Kill (GPK) from <a class="cite" href="../07-rapid-validation/M07_Lecture_Rapid-Validation.html#m07-score-nine-questions-on-artifacts">The kill decision (M07)</a>. Homework 12.</footer>
   </section>
 
 <section id="m12-settle-who-does-what-and-who-owns-what" class="slide" data-anchor="pivot-fork" data-anchor-part="persevere" data-archetype="claim" data-chapter="Steer it: after Demo Day" data-gist="Who does what" data-circle="Team foundations (M01)" data-circle-href="../01-team-foundations/M01_Lecture_Team-Foundations.html#m01-your-team-sheet">
@@ -3275,7 +3369,7 @@ The Team record, two tables. If it does not exist, create both.
 </div>
     </div></div>
   </div></div></div>
-  <footer class="prov" data-kind="Illustrative">Made-up team, as in the homework and the Demo Day guide. Team sheet rows from Team foundations (M01). Skill in full: <a href="https://github.com/BaNburger/AmbitiousEntrepreneurship/blob/main/frameworks/09_Co-Founder_Fit.md#skill-team-sheet">Framework 09</a>.</footer>
+  <footer class="prov" data-kind="Illustrative">Made-up team, as in the homework and the Demo Day guide. Team sheet rows from <a class="cite" href="../01-team-foundations/M01_Lecture_Team-Foundations.html#m01-your-team-sheet">Team foundations (M01)</a>. Skill in full: <a href="https://github.com/BaNburger/AmbitiousEntrepreneurship/blob/main/frameworks/09_Co-Founder_Fit.md#skill-team-sheet">Framework 09</a>.</footer>
   </section>
 
 <section id="m12-keep-your-group-it-keeps-you-selling" class="slide" data-anchor="pivot-fork" data-anchor-part="persevere" data-archetype="claim" data-chapter="Steer it: after Demo Day" data-gist="Keep your group" data-big="fast" data-circle="Team foundations (M01)" data-circle-href="../01-team-foundations/M01_Lecture_Team-Foundations.html#m01-start-your-group-today">
@@ -3285,7 +3379,7 @@ The Team record, two tables. If it does not exist, create both.
     <p class="sub">Numbers every week, a meeting every two weeks. No group? Start one with two other teams</p>
   </div>
   <div class="content media-split" style="--media-w: 600px"><ol class="timeline"><li><span class="when">Day 1</span><span class="icon-dot"><span class="icon icon-users" aria-hidden="true"></span></span><b>Meet, 45 minutes at most</b><span>3 to 7 teams at your pace</span></li><li><span class="when">Day 1</span><span class="icon-dot"><span class="icon icon-target" aria-hidden="true"></span></span><b>One two-week goal per team</b><span>Learning, revenue, lasting value</span></li><li><span class="when">Day 7</span><span class="icon-dot"><span class="icon icon-chart-column" aria-hidden="true"></span></span><b>Share your numbers</b><span>Every week</span></li><li class="is-hl"><span class="when">Day 14</span><span class="icon-dot is-hl"><span class="icon icon-gauge" aria-hidden="true"></span></span><b>Target against actual</b><span>Candid. Hit every goal? Set bigger ones</span></li></ol><figure class="photo-tile" style="height:100%"><img src="media/m12-group-numbers.jpg" alt="A small group at a long table, laptops open on charts, one person raising a fist in celebration" style="object-position:60% 50%"></figure></div>
-  <footer class="prov" data-kind="Bastian">Run with the <a href="https://github.com/BaNburger/AmbitiousEntrepreneurship/blob/main/frameworks/10_Accountability_Group_Tracker.xlsx">Accountability Group Tracker</a>. Photo: RonaldCandonga on Pixabay. Framework: <a href="https://github.com/BaNburger/AmbitiousEntrepreneurship/blob/main/frameworks/10_Accountability_Groups.md">Accountability groups (Framework 10)</a>.</footer>
+  <footer class="prov" data-kind="Bastian">Run with the <a href="https://github.com/BaNburger/AmbitiousEntrepreneurship/blob/main/frameworks/10_Accountability_Group_Tracker.xlsx">Accountability Group Tracker</a>. Photo: <a class="cite" href="https://pixabay.com/photos/job-office-team-business-internet-5382501/">RonaldCandonga</a> on Pixabay. Framework: <a href="https://github.com/BaNburger/AmbitiousEntrepreneurship/blob/main/frameworks/10_Accountability_Groups.md">Accountability groups (Framework 10)</a>.</footer>
   </section>
 
 <section class="slide" data-archetype="retrieval" data-variant="question" data-chapter="Steer it: after Demo Day" data-gist="Check-in: next meeting">
@@ -3300,7 +3394,7 @@ The Team record, two tables. If it does not exist, create both.
     </div>
     <figure class="photo-tile"><img src="media/m12-next-meeting.jpg" alt="A hand writing in a notebook at a meeting table, a cup of coffee beside it"></figure>
   </div>
-  <footer class="prov">Photo: StartupStockPhotos on Pixabay.</footer>
+  <footer class="prov">Photo: <a class="cite" href="https://pixabay.com/photos/startup-meeting-brainstorming-594090/">StartupStockPhotos</a> on Pixabay.</footer>
   </section>
 
 <section id="m12-steer-it-decide-on-evidence-then-keep-going" class="slide" data-archetype="claim" data-chapter="Steer it: after Demo Day" data-gist="Answers: steer it">
@@ -3414,7 +3508,7 @@ The Team record, two tables. If it does not exist, create both.
     <h2 class="title">Home carries the first €1m, not the <span class="mark">next tenfold</span></h2>
   </div>
   <div class="content diagram"><svg viewBox="0 0 1640 620" role="img" aria-label="Two revenue curves on a log scale, global keeps rising, home-only flattens" style="display:block;width:100%;height:auto;max-height:540px;margin:0 auto"><path d="M180 540 L1600 540" style="stroke:var(--border);stroke-width:2;fill:none"/><text x="160" y="550" text-anchor="end" style="fill:var(--muted-foreground);font-size:30px;font-weight:700;font-family:Inter,sans-serif">€10k</text><path d="M180 420 L1600 420" style="stroke:var(--border);stroke-width:2;fill:none"/><text x="160" y="430" text-anchor="end" style="fill:var(--muted-foreground);font-size:30px;font-weight:700;font-family:Inter,sans-serif">€100k</text><path d="M180 300 L1600 300" style="stroke:var(--border);stroke-width:2;fill:none"/><text x="160" y="310" text-anchor="end" style="fill:var(--muted-foreground);font-size:30px;font-weight:700;font-family:Inter,sans-serif">€1m</text><path d="M180 180 L1600 180" style="stroke:var(--border);stroke-width:2;fill:none"/><text x="160" y="190" text-anchor="end" style="fill:var(--muted-foreground);font-size:30px;font-weight:700;font-family:Inter,sans-serif">€10m</text><path d="M180 60 L1600 60" style="stroke:var(--border);stroke-width:2;fill:none"/><text x="160" y="70" text-anchor="end" style="fill:var(--muted-foreground);font-size:30px;font-weight:700;font-family:Inter,sans-serif">€100m</text><path d="M180 221.99999999999994 L1600 221.99999999999994" style="stroke:var(--diagram-magenta);stroke-width:4;fill:none;stroke-dasharray:14 10"/><text x="1600" y="205.99999999999994" text-anchor="end" style="fill:var(--diagram-magenta);font-size:30px;font-weight:800;font-family:Inter,sans-serif">home-market ceiling</text><path d="M200 528.0 C 500 431.99999999999994, 700 348.00000000000006, 900 300.0 S 1300 131.99999999999994, 1580 71.99999999999994" style="stroke:var(--primary);stroke-width:7;fill:none"/><path d="M200 528.0 C 500 431.99999999999994, 700 348.00000000000006, 900 300.0 S 1300 234.0, 1580 225.59999999999997" style="stroke:var(--context-foreground);stroke-width:7;fill:none;stroke-dasharray:14 10"/><text x="1130" y="156.0" text-anchor="end" style="fill:var(--primary);font-size:32px;font-weight:800;font-family:Inter,sans-serif">built for global</text><text x="1580" y="275.59999999999997" text-anchor="end" style="fill:var(--context-foreground);font-size:32px;font-weight:800;font-family:Inter,sans-serif">built for home only</text><circle cx="900" cy="300.0" r="12" style="fill:var(--foreground)"/><text x="870" y="274.0" text-anchor="end" style="fill:var(--foreground);font-size:30px;font-weight:800;font-family:Inter,sans-serif">€1m, home is enough</text><text x="890" y="600" text-anchor="middle" style="fill:var(--muted-foreground);font-size:28px;font-weight:600;font-family:Inter,sans-serif">years</text></svg></div>
-  <footer class="prov" data-kind="Illustrative">Curves and ceiling are illustrative. Re-shown from Grow it.</footer>
+  <footer class="prov" data-kind="Illustrative">Curves and ceiling are illustrative. Re-shown from <a class="cite" href="#m12-home-carries-the-first-1m">Grow it</a>.</footer>
   </section>
 
 <section class="slide" data-archetype="claim" data-chapter="Wrap-up and check-out" data-gist="Recap: alive or dead">
@@ -3507,7 +3601,7 @@ The Team record, two tables. If it does not exist, create both.
       <li><a class="cite" href="https://www.ecb.europa.eu/press/stats/mfi/html/ecb.mir2612~27f1addf40.en.html">European Central Bank. (2026, December 2). <i>Euro area bank interest rate statistics: October 2026</i> [Press release].</a></li>
       <li><a class="cite" href="https://www.ben-evans.com/benedictevans/2016/4/28/winning-and-losing">Evans, B. (2016, April 28). <i>In praise of failure</i>.</a></li>
       <li><a class="cite" href="https://www.exist.de">EXIST. (2026). <i>exist</i> [Federal programme for founders from science and research].</a></li>
-      <li>Feld, B., &amp; Mendelson, J. (2019). <i>Venture deals: Be smarter than your lawyer and venture capitalist</i> (4th ed.). Wiley.</li>
+      <li><a class="cite" href="https://www.wiley.com/en-us/Venture+Deals%3A+Be+Smarter+Than+Your+Lawyer+and+Venture+Capitalist%2C+4th+Edition-p-9781119594826">Feld, B., &amp; Mendelson, J. (2019). <i>Venture deals: Be smarter than your lawyer and venture capitalist</i> (4th ed.). Wiley.</a></li>
       <li>Gartner. (2025, November 18; 2026, February 3). IT spending forecasts, <a class="cite" href="https://www.gartner.com/en/newsroom/press-releases/2025-11-18-gartner-forecasts-india-it-spending-to-exceed-176-billion-us-dollars-in-2026">India</a> and <a class="cite" href="https://www.gartner.com/en/newsroom/press-releases/2026-02-03-gartner-forecasts-worldwide-it-spending-to-grow-10-point-8-percent-in-2026-totaling-6-point-15-trillion-dollars">worldwide</a> [Press releases].</li>
       <li><a class="cite" href="https://buffer.com/resources/buying-out-investors/">Gascoigne, J. (2018, August 29). <i>We spent $3.3M buying out investors: Why and how we did it</i>. Buffer.</a></li>
       <li><a class="cite" href="https://paulgraham.com/growth.html">Graham, P. (2012, September). <i>Startup = growth</i>.</a></li>
@@ -3519,7 +3613,7 @@ The Team record, two tables. If it does not exist, create both.
   <div class="content"><ol class="refs" start="19">
       <li><a class="cite" href="https://paulgraham.com/aord.html">Graham, P. (2015, October). <i>Default alive or default dead?</i></a></li>
       <li><a class="cite" href="https://doi.org/10.2139/ssrn.1429049">Graham, S., Merges, R., Samuelson, P., &amp; Sichelman, T. (2009). High technology entrepreneurs and the patent system. <i>Berkeley Technology Law Journal, 24</i>(4).</a></li>
-      <li>Horowitz, B. (2014). <i>The hard thing about hard things</i>. HarperCollins.</li>
+      <li><a class="cite" href="https://www.harpercollins.ca/9780062273208/the-hard-thing-about-hard-things/">Horowitz, B. (2014). <i>The hard thing about hard things</i>. HarperCollins.</a></li>
       <li><a class="cite" href="https://www.indexventures.com/winning-in-the-us/">Index Ventures. (2025). <i>Winning in the US</i>.</a></li>
       <li><a class="cite" href="https://doi.org/10.1257/jep.28.3.25">Kerr, W. R., Nanda, R., &amp; Rhodes-Kropf, M. (2014). Entrepreneurship as experimentation. <i>Journal of Economic Perspectives, 28</i>(3), 25–48.</a></li>
       <li><a class="cite" href="https://www.sec.gov/Archives/edgar/data/2003292/000200329226000007/klar-20251231.htm">Klarna Group plc. (2026). <i>Form 20-F for fiscal year 2025</i>.</a></li>
@@ -3532,7 +3626,7 @@ The Team record, two tables. If it does not exist, create both.
 <section class="slide" data-archetype="closing" data-variant="references" data-chapter="Wrap-up and check-out" data-gist="Sources 4">
   <div class="head"><span class="label">References · 4 of 4</span><h2 class="title">Sources in this deck</h2></div>
   <div class="content"><ol class="refs" start="28">
-      <li>Ries, E. (2011). <i>The lean startup</i>. Crown Business.</li>
+      <li><a class="cite" href="https://www.penguinrandomhouse.com/books/210088/the-lean-startup-by-eric-ries/">Ries, E. (2011). <i>The lean startup</i>. Crown Business.</a></li>
       <li><a class="cite" href="https://wistia.com/learn/culture/taking-on-debt-to-grow-our-own-way">Savage, C. (2018, July 17). <i>How an offer to sell Wistia inspired us to take on $17M in debt</i>. Wistia.</a></li>
       <li><a class="cite" href="https://thenextweb.com/eu/2011/07/14/spotify-the-story-so-far/">Sawers, P. (2011, July 14). Spotify, the story so far. <i>The Next Web</i>.</a></li>
       <li><a class="cite" href="https://sequoiacap.com/article/writing-a-business-plan/">Sequoia Capital. (2019, March 15). <i>Writing a business plan</i>.</a></li>
@@ -3593,7 +3687,7 @@ The Team record, two tables. If it does not exist, create both.
     <h2 class="title">Two plans, from <span class="mark">EUR 59 and 99</span> a month</h2>
   </div>
   <div class="content diagram"><svg viewBox="0 0 1640 490" role="img" aria-label="Two price bars to scale: Basis from 59 euros, Professional from 99 euros a month" style="display:block;width:100%;height:auto;max-height:420px;margin:0 auto"><rect x="0" y="40" width="715" height="110" rx="12" style="fill:var(--context)"/><text x="739" y="112" text-anchor="start" style="fill:var(--foreground);font-size:34px;font-weight:800;font-family:Inter,sans-serif">Basis · from EUR 59 a month</text><text x="0" y="190" text-anchor="start" style="fill:var(--muted-foreground);font-size:31px;font-weight:500;font-family:Inter,sans-serif">Staff records, access rights, notifications, holidays, org chart, reports</text><rect x="0" y="240" width="1200" height="110" rx="12" style="fill:var(--primary)"/><text x="1224" y="312" text-anchor="start" style="fill:var(--primary);font-size:34px;font-weight:800;font-family:Inter,sans-serif">Professional · from EUR 99</text><text x="0" y="390" text-anchor="start" style="fill:var(--muted-foreground);font-size:31px;font-weight:500;font-family:Inter,sans-serif">Adds documents, performance, onboarding, time tracking, applicants</text><text x="0" y="470" text-anchor="start" style="fill:var(--foreground);font-size:31px;font-weight:700;font-family:Inter,sans-serif">Priced by employees in ten bands up to 500. No setup fee, no minimum term</text></svg></div>
-  <footer class="prov" data-kind="Data">Personio case, Exhibit 1, from the Personio price page archived 18 September 2015. Bars to scale.</footer>
+  <footer class="prov" data-kind="Data"><a class="cite" href="https://github.com/BaNburger/AmbitiousEntrepreneurship/blob/main/modules/12-fundraising-demo-day/M12_Case_Personio.md#exhibit-1-personios-plans-and-list-prices-september-2015">Personio case, Exhibit 1</a>, from the <a class="cite" href="https://web.archive.org/web/20150918012601/http://www.personio.de:80/preise">Personio price page archived 18 September 2015</a>. Bars to scale.</footer>
   </section>
 
 <section class="slide" data-archetype="table" data-chapter="Case discussion" data-gist="Evidence and paths">
@@ -3612,7 +3706,7 @@ The Team record, two tables. If it does not exist, create both.
     <p class="sub">How big the European goal was</p>
   </div>
   <div class="content diagram"><svg viewBox="0 0 1640 500" role="img" aria-label="Bars for Germany and the EU-28 by size class, 2013" style="display:block;width:100%;height:auto"><rect x="280" y="8" width="34" height="34" rx="6" style="fill:var(--primary)"/><text x="330" y="36" text-anchor="start" style="fill:var(--primary);font-size:30px;font-weight:800;font-family:Inter,sans-serif">Germany</text><rect x="520" y="8" width="34" height="34" rx="6" style="fill:var(--diagram-navy)"/><text x="570" y="36" text-anchor="start" style="fill:var(--diagram-navy);font-size:30px;font-weight:800;font-family:Inter,sans-serif">EU-28</text><text x="250" y="118" text-anchor="end" style="fill:var(--foreground);font-size:32px;font-weight:700;font-family:Inter,sans-serif">10 to 19</text><rect x="280" y="60" width="428" height="44" rx="8" style="fill:var(--primary)"/><text x="718" y="94" text-anchor="start" style="fill:var(--primary);font-size:28px;font-weight:800;font-family:Inter,sans-serif">219,513</text><text x="290" y="144" text-anchor="start" style="fill:var(--muted-foreground);font-size:26px;font-weight:600;font-family:Inter,sans-serif">EU-28 confidential, not published</text><text x="250" y="228" text-anchor="end" style="fill:var(--foreground);font-size:32px;font-weight:700;font-family:Inter,sans-serif">20 to 49</text><rect x="280" y="170" width="207" height="44" rx="8" style="fill:var(--primary)"/><text x="497" y="204" text-anchor="start" style="fill:var(--primary);font-size:28px;font-weight:800;font-family:Inter,sans-serif">106,301</text><rect x="280" y="220" width="900" height="44" rx="8" style="fill:var(--diagram-navy)"/><text x="1190" y="254" text-anchor="start" style="fill:var(--diagram-navy);font-size:28px;font-weight:800;font-family:Inter,sans-serif">461,997</text><text x="250" y="338" text-anchor="end" style="fill:var(--foreground);font-size:32px;font-weight:700;font-family:Inter,sans-serif">50 to 249</text><rect x="280" y="280" width="105" height="44" rx="8" style="fill:var(--primary)"/><text x="395" y="314" text-anchor="start" style="fill:var(--primary);font-size:28px;font-weight:800;font-family:Inter,sans-serif">54,039</text><rect x="280" y="330" width="428" height="44" rx="8" style="fill:var(--diagram-navy)"/><text x="718" y="364" text-anchor="start" style="fill:var(--diagram-navy);font-size:28px;font-weight:800;font-family:Inter,sans-serif">219,936</text><text x="250" y="448" text-anchor="end" style="fill:var(--foreground);font-size:32px;font-weight:700;font-family:Inter,sans-serif">250 or more</text><rect x="280" y="390" width="21" height="44" rx="8" style="fill:var(--primary)"/><text x="311" y="424" text-anchor="start" style="fill:var(--primary);font-size:28px;font-weight:800;font-family:Inter,sans-serif">10,719</text><rect x="280" y="440" width="85" height="44" rx="8" style="fill:var(--diagram-navy)"/><text x="375" y="474" text-anchor="start" style="fill:var(--diagram-navy);font-size:28px;font-weight:800;font-family:Inter,sans-serif">43,719</text></svg></div>
-  <footer class="prov" data-kind="Data">Personio case, Exhibit 3, Eurostat structural business statistics, 2013. Bars to scale.</footer>
+  <footer class="prov" data-kind="Data"><a class="cite" href="https://github.com/BaNburger/AmbitiousEntrepreneurship/blob/main/modules/12-fundraising-demo-day/M12_Case_Personio.md#exhibit-3-enterprises-by-number-of-people-employed-germany-and-the-eu-28-2013">Personio case, Exhibit 3</a>, <a class="cite" href="https://ec.europa.eu/eurostat/databrowser/view/sbs_sc_sca_r2/default/table?lang=en">Eurostat structural business statistics, 2013</a>. Bars to scale.</footer>
   </section>
 
 <section class="slide" data-archetype="claim" data-chapter="Case discussion" data-gist="Decision, after talking">
@@ -3644,7 +3738,7 @@ The Team record, two tables. If it does not exist, create both.
     <div class="y-big"><b>Think big</b><p>Start of 2016. The goal, the leading solution for small and mid-sized companies in Europe. 400,000 such firms in Germany alone.</p></div>
     <div class="y-rev"><b>Get revenue</b><p>January 2016. First ten customers, grown by referral, the first months financed by annual prepayments.</p></div>
   </div>
-  <footer class="prov" data-kind="Data">Forstmeier in Munich Startup (2016, December), Renner (2021), the company (2018). Case, Personio.</footer>
+  <footer class="prov" data-kind="Data"><a class="cite" href="https://www.munich-startup.de/16861/portraet-personio/">Forstmeier in Munich Startup (2016, December)</a>, <a class="cite" href="https://feeds.soundcloud.com/users/soundcloud:users:473431884/sounds.rss">Renner (2021)</a>, <a class="cite" href="https://www.gruenderkueche.de/gruendertalk/gruenderstory-personio-schnell-wachsendes-startup-im-schnell-wachsenden-markt-bewerbermanagement-und-personalverwaltung">the company (2018)</a>. <a class="cite" href="https://github.com/BaNburger/AmbitiousEntrepreneurship/blob/main/modules/12-fundraising-demo-day/M12_Case_Personio.md">Case, Personio</a>.</footer>
   </section>
 
 <section class="slide" data-archetype="closing" data-chapter="Case discussion" data-gist="See you at Demo Day">
@@ -3754,7 +3848,7 @@ The Team record, two tables. If it does not exist, create both.
     <figure class="photo-tile"><img src="media/m12-pitch-stage.jpg" alt="A speaker on a dark stage with a microphone, in the middle of making his point"></figure>
   </div>
   <div class="timer" data-timer="50"></div>
-  <footer class="prov" data-kind="Bastian">Demo Day guide, step 2. Photo: rocheartist on Pixabay.</footer>
+  <footer class="prov" data-kind="Bastian">Demo Day guide, step 2. Photo: <a class="cite" href="https://pixabay.com/photos/speaker-public-speaking-message-4610564/">rocheartist</a> on Pixabay.</footer>
   </section>
 
 
@@ -3781,7 +3875,7 @@ The Team record, two tables. If it does not exist, create both.
     <figure class="photo-tile"><img src="media/m12-team-decides.jpg" alt="A small team around a wooden table with notes, drinks and a laptop, talking it through"></figure>
   </div>
   <div class="timer" data-timer="30"></div>
-  <footer class="prov" data-kind="Bastian">Demo Day guide, step 3. Photo: StartupStockPhotos on Pixabay.</footer>
+  <footer class="prov" data-kind="Bastian">Demo Day guide, step 3. Photo: <a class="cite" href="https://pixabay.com/photos/meeting-brainstorming-business-594091/">StartupStockPhotos</a> on Pixabay.</footer>
   </section>
 
 <section class="slide" data-archetype="closing" data-chapter="Demo Day: pitch on proof, then decide" data-gist="You are an entrepreneur">
@@ -3830,10 +3924,10 @@ The Team record, two tables. If it does not exist, create both.
   </div>
   <div class="content">
     <div class="dv-side">
-      <div class="dv-given"><h3 class="dv-h">Given</h3><dl><dt><var>fund</var></dt><dd>€ the fund must return</dd><dt><var>entry</var></dt><dd>% the fund buys at seed</dd><dt><var>slice</var></dt><dd>% each later round sells</dd><dt><var>later</var></dt><dd>rounds after the seed</dd></dl></div>
+      <div class="dv-given"><h3 class="dv-h">Given</h3><dl><dt><var>F</var></dt><dd>€ the fund must return</dd><dt><var>e</var></dt><dd>share the fund buys at seed, %</dd><dt><var>s</var></dt><dd>share each later round sells, %</dd><dt><var>n</var></dt><dd>rounds after the seed</dd><dt><var>e</var><sub><var>n</var></sub></dt><dd>the fund's share at exit, %</dd><dt><var>V</var></dt><dd>€ the company must be worth at exit</dd></dl></div>
       <div class="dv-assume"><h3 class="dv-h">Assume</h3><ul><li>Each later round sells the same slice <span class="dv-breaks">Later rounds often sell less</span></li><li>The fund buys no more later <span class="dv-breaks">Follow-on keeps more</span></li><li>One company returns the fund <span class="dv-breaks">The rest rarely adds much</span></li></ul></div>
     </div>
-    <ol class="dv-steps"><li><span class="dv-eq"><var>stake at exit</var> = <var>entry</var> × (1 − <var>slice</var>)<sup><var>later</var></sup></span><span class="dv-why">every later round dilutes the fund too</span></li><li><span class="dv-eq"><var>value at exit</var> = <span class="frac"><span><var>fund</var></span><span><var>stake at exit</var></span></span></span><span class="dv-why">what the company must be worth</span></li><li><span class="dv-eq">bigger fund or smaller stake, bigger company</span><span class="dv-why">the bar rises with both</span></li></ol>
+    <ol class="dv-steps"><li><span class="dv-eq"><var>e</var><sub><var>n</var></sub> = <var>e</var> (1 − <var>s</var>)<sup><var>n</var></sup></span><span class="dv-why">every later round dilutes the fund too</span></li><li><span class="dv-eq"><var>e</var><sub><var>n</var></sub> <var>V</var> = <var>F</var></span><span class="dv-why">one company pays the fund back</span></li><li><span class="dv-eq"><var>V</var> = <span class="frac"><span><var>F</var></span><span><var>e</var><sub><var>n</var></sub></span></span></span><span class="dv-why">divide by <var>e</var><sub><var>n</var></sub></span></li><li><span class="dv-eq"><var>V</var> = <span class="frac"><span><var>F</var></span><span><var>e</var> (1 − <var>s</var>)<sup><var>n</var></sup></span></span></span><span class="dv-why">a bigger fund or a smaller share raises the bar</span></li></ol>
   </div>
   <footer class="prov" data-kind="Framework">Fund return, value at exit equals the fund divided by the stake at exit.</footer>
   </section>
@@ -3843,7 +3937,7 @@ The Team record, two tables. If it does not exist, create both.
     <h2 class="title">A €100m fund needs one company worth <span class="mark">€1bn</span></h2>
   </div>
   <div class="content">
-    <div class="dv-numbers"><h3 class="dv-h">With numbers</h3><ol class="dv-steps"><li><span class="dv-eq"><span data-calc="entry">18%</span> × 0.82<sup>3</sup> = <b data-calc="entry*(1-slice)**later">9.9%</b></span><span class="dv-why">seed, then A, B and C</span></li><li><span class="dv-eq">€<span data-calc="(fund)/1000000">100</span>m ÷ <span data-calc="entry*(1-slice)**later">9.9%</span> = <b data-calc="fund/(entry*(1-slice)**later)">€1bn</b></span><span class="dv-why">the short form's €1bn</span></li><li><span class="dv-eq">€<span data-calc="(300000000)/1000000">300</span>m ÷ <span data-calc="0.05">5%</span> = <b data-calc="300000000/0.05">€6bn</b></span><span class="dv-why">a bigger fund, a smaller stake</span></li><li><span class="dv-eq">€<span data-calc="(fund)/1000000">100</span>m ÷ <span data-calc="0.2">20%</span> = €<span data-calc="(fund/0.2)/1000000">500</span>m</span><span class="dv-why">a fund that still holds 20% at exit</span></li></ol></div>
+    <div class="dv-numbers"><h3 class="dv-h">With numbers</h3><ol class="dv-steps"><li><div class="eq"><span class="t"><b data-calc="entry">18%</b><i><var>e</var></i></span><span class="op">×</span><span class="t"><b><span data-calc="1-slice">0.82</span><sup data-calc="later">3</sup></b><i>(1 − <var>s</var>)<sup><var>n</var></sup></i></span><span class="op">=</span><span class="t res"><b data-calc="entry*(1-slice)**later">9.9%</b><i><var>e</var><sub><var>n</var></sub></i></span></div><span class="dv-why">seed, then A, B and C</span></li><li><div class="eq"><span class="t"><b>€<span data-calc="(fund)/1000000">100</span>m</b><i><var>F</var></i></span><span class="op">÷</span><span class="t"><b data-calc="entry*(1-slice)**later">9.9%</b><i><var>e</var><sub><var>n</var></sub></i></span><span class="op">=</span><span class="t res"><b data-calc="fund/(entry*(1-slice)**later)">€1bn</b><i><var>V</var></i></span></div><span class="dv-why">the short form's €1bn</span></li><li><div class="eq"><span class="t"><b>€<span data-calc="(300000000)/1000000">300</span>m</b><i><var>F</var></i></span><span class="op">÷</span><span class="t"><b data-calc="0.05">5%</b><i><var>e</var><sub><var>n</var></sub></i></span><span class="op">=</span><span class="t res"><b data-calc="300000000/0.05">€6bn</b><i><var>V</var></i></span></div><span class="dv-why">a bigger fund, a smaller share</span></li><li><div class="eq"><span class="t"><b>€<span data-calc="(fund)/1000000">100</span>m</b><i><var>F</var></i></span><span class="op">÷</span><span class="t"><b data-calc="0.2">20%</b><i><var>e</var><sub><var>n</var></sub></i></span><span class="op">=</span><span class="t res"><b>€<span data-calc="(fund/0.2)/1000000">500</span>m</b><i><var>V</var></i></span></div><span class="dv-why">a fund that still holds 20% at exit</span></li></ol></div>
     <div class="dv-try"><h3 class="dv-h">Try it</h3><p class="dv-sheet"><code>=18%*(1-18%)^3</code><code>=100000000/(18%*(1-18%)^3)</code></p></div>
     <p class="dv-uses">Used on <a data-slide-ref="m12-investors-ask-one-thing-could-this-return-the-fund" href="#m12-investors-ask-one-thing-could-this-return-the-fund">return the fund</a>. Why one company carries the fund, <a href="../01-team-foundations/M01_Lecture_Team-Foundations.html#m01-derive-long-tail">the long tail</a></p>
   </div>
@@ -3856,10 +3950,10 @@ The Team record, two tables. If it does not exist, create both.
   </div>
   <div class="content">
     <div class="dv-side">
-      <div class="dv-given"><h3 class="dv-h">Given</h3><dl><dt><var>pre</var></dt><dd>€ the company is worth before the round</dd><dt><var>inv</var></dt><dd>€ the investors put in</dd><dt><var>slice</var></dt><dd>% of the company a round sells</dd><dt><var>n</var></dt><dd>rounds raised</dd></dl></div>
-      <div class="dv-assume"><h3 class="dv-h">Assume</h3><ul><li>Every round sells the same slice <span class="dv-breaks">Later rounds often sell less</span></li><li>No option pool <span class="dv-breaks">A pool for staff takes more</span></li><li>Founders buy no shares in the round <span class="dv-breaks">If they do, they keep more</span></li></ul></div>
+      <div class="dv-given"><h3 class="dv-h">Given</h3><dl><dt><var>V</var><sub>0</sub></dt><dd>€ before the round, pre-money</dd><dt><var>I</var></dt><dd>€ the investors put in</dd><dt><var>V</var><sub>1</sub></dt><dd>€ after the round, post-money</dd><dt><var>s</var></dt><dd>share a round sells, %</dd><dt><var>f</var><sub><var>k</var></sub></dt><dd>founders' share after <var>k</var> rounds, %</dd><dt><var>n</var></dt><dd>rounds raised</dd></dl></div>
+      <div class="dv-assume"><h3 class="dv-h">Assume</h3><ul><li>Every round sells the same slice <span class="dv-breaks">Later rounds often sell less</span></li><li>No option pool <span class="dv-breaks">A pool for staff takes more</span></li><li>Founders buy no new shares <span class="dv-breaks">If they do, they keep more</span></li></ul></div>
     </div>
-    <ol class="dv-steps"><li><span class="dv-eq"><var>post</var> = <var>pre</var> + <var>inv</var></span><span class="dv-why">the investment is in the company now</span></li><li><span class="dv-eq"><var>slice</var> = <span class="frac"><span><var>inv</var></span><span><var>post</var></span></span></span><span class="dv-why">what the round sells</span></li><li><span class="dv-eq"><var>share after</var> = <var>share before</var> × (1 − <var>slice</var>)</span><span class="dv-why">everyone shrinks by the same factor</span></li><li><span class="dv-eq"><var>founders after n rounds</var> = (1 − <var>slice</var>)<sup><var>n</var></sup></span><span class="dv-why">slices multiply, they do not add</span></li></ol>
+    <ol class="dv-steps"><li><span class="dv-eq"><var>V</var><sub>1</sub> = <var>V</var><sub>0</sub> + <var>I</var></span><span class="dv-why">the investment is in the company now</span></li><li><span class="dv-eq"><var>s</var> = <span class="frac"><span><var>I</var></span><span><var>V</var><sub>1</sub></span></span></span><span class="dv-why">what the round sells</span></li><li><span class="dv-eq"><var>f</var><sub><var>k</var> + 1</sub> = <var>f</var><sub><var>k</var></sub> (1 − <var>s</var>)</span><span class="dv-why">everyone shrinks by the same factor</span></li><li><span class="dv-eq"><var>f</var><sub><var>n</var></sub> = (1 − <var>s</var>)<sup><var>n</var></sup></span><span class="dv-why">step 3 <var>n</var> times from <var>f</var><sub>0</sub> = 100%, slices multiply</span></li></ol>
   </div>
   <footer class="prov" data-kind="Framework">Dilution, the share after a round equals the share before times one minus the slice.</footer>
   </section>
@@ -3869,7 +3963,7 @@ The Team record, two tables. If it does not exist, create both.
     <h2 class="title">Every round sells a slice, and the <span class="mark">slices multiply</span></h2>
   </div>
   <div class="content">
-    <div class="dv-numbers"><h3 class="dv-h">With numbers</h3><ol class="dv-steps"><li><span class="dv-eq">€<span data-calc="(pre)/1000000">4</span>m + €<span data-calc="(inv)/1000000">1</span>m = €<span data-calc="(pre+inv)/1000000">5</span>m</span><span class="dv-why">the valuation slide</span></li><li><span class="dv-eq">€<span data-calc="(inv)/1000000">1</span>m ÷ €<span data-calc="(pre+inv)/1000000">5</span>m = <b data-calc="inv/(pre+inv)">20%</b></span><span class="dv-why">the slice sold</span></li><li><span class="dv-eq">0.82, 0.82<sup>2</sup>, 0.82<sup>3</sup>, 0.82<sup>4</sup> = <b data-calc="1-slice">82%</b>, <b data-calc="(1-slice)**2">67%</b>, <b data-calc="(1-slice)**3">55%</b>, <b data-calc="(1-slice)**4">45%</b></span><span class="dv-why">seed to Series C at 18%</span></li><li><span class="dv-eq">0.85<sup>4</sup> = <b data-calc="0.85**4">52%</b>, 0.8<sup>4</sup> = <b data-calc="0.8**4">41%</b></span><span class="dv-why">at 15% and at 20% a round</span></li></ol></div>
+    <div class="dv-numbers"><h3 class="dv-h">With numbers</h3><ol class="dv-steps"><li><div class="eq"><span class="t"><b>€<span data-calc="(pre)/1000000">4</span>m</b><i><var>V</var><sub>0</sub></i></span><span class="op">+</span><span class="t"><b>€<span data-calc="(inv)/1000000">1</span>m</b><i><var>I</var></i></span><span class="op">=</span><span class="t res"><b>€<span data-calc="(pre+inv)/1000000">5</span>m</b><i><var>V</var><sub>1</sub></i></span></div><span class="dv-why">the valuation slide</span></li><li><div class="eq"><span class="t"><b>€<span data-calc="(inv)/1000000">1</span>m</b><i><var>I</var></i></span><span class="op">÷</span><span class="t"><b>€<span data-calc="(pre+inv)/1000000">5</span>m</b><i><var>V</var><sub>1</sub></i></span><span class="op">=</span><span class="t res"><b data-calc="inv/(pre+inv)">20%</b><i><var>s</var></i></span></div><span class="dv-why">the slice sold</span></li><li><div class="eq"><span class="t"><b><span data-calc="1-slice">0.82</span><sup>4</sup></b><i>(1 − <var>s</var>)<sup>4</sup></i></span><span class="op">=</span><span class="t res"><b data-calc="(1-slice)**4">45%</b><i><var>f</var><sub>4</sub></i></span></div><span class="dv-why">seed to Series C at 18%, after <span data-calc="1-slice">82%</span>, <span data-calc="(1-slice)**2">67%</span> and <span data-calc="(1-slice)**3">55%</span></span></li><li><div class="eq"><span class="t"><b>0.85<sup>4</sup></b><i><var>s</var> = 15%</i></span><span class="op">=</span><span class="t res"><b data-calc="0.85**4">52%</b><i><var>f</var><sub>4</sub></i></span><span class="op">,</span><span class="t"><b>0.8<sup>4</sup></b><i><var>s</var> = 20%</i></span><span class="op">=</span><span class="t res"><b data-calc="0.8**4">41%</b><i><var>f</var><sub>4</sub></i></span></div><span class="dv-why">at 15% and at 20% a round</span></li></ol></div>
     <div class="dv-try"><h3 class="dv-h">Try it</h3><p class="dv-sheet"><code>=1000000/(4000000+1000000)</code><code>=(1-18%)^4</code></p></div>
     <p class="dv-uses">Used on <a data-slide-ref="m12-every-round-sells-a-slice" href="#m12-every-round-sells-a-slice">dilution by round</a>, <a data-slide-ref="m12-valuation-decides-what-you-sell" href="#m12-valuation-decides-what-you-sell">valuation</a></p>
   </div>
@@ -3882,10 +3976,10 @@ The Team record, two tables. If it does not exist, create both.
   </div>
   <div class="content">
     <div class="dv-side">
-      <div class="dv-given"><h3 class="dv-h">Given</h3><dl><dt><var>stake</var></dt><dd>% the investor buys</dd><dt><var>exit</var></dt><dd>€ the company sells for</dd><dt><var>cheque</var></dt><dd>€ the investor puts in</dd><dt><var>years</var></dt><dd>until the sale</dd><dt><var>rate</var></dt><dd>% a bank charges a year</dd></dl></div>
-      <div class="dv-assume"><h3 class="dv-h">Assume</h3><ul><li>The stake is not diluted <span class="dv-breaks">Later rounds shrink it, so the cost is lower, about 33% after three more rounds</span></li><li>One sale pays everything out <span class="dv-breaks">Dividends or a partial sale spread it</span></li><li>The bank loan runs the same years <span class="dv-breaks">Most loans run shorter</span></li></ul></div>
+      <div class="dv-given"><h3 class="dv-h">Given</h3><dl><dt><var>s</var></dt><dd>share the investor buys, %</dd><dt><var>E</var>, <var>C</var></dt><dd>€ of the sale, € of the cheque</dd><dt><var>t</var></dt><dd>years until the sale</dd><dt><var>M</var></dt><dd>€ out for each € in</dd><dt><var>r</var></dt><dd>yearly cost of the money, %</dd><dt><var>i</var>, <var>B</var></dt><dd>bank rate a year, %, € repaid</dd></dl></div>
+      <div class="dv-assume"><h3 class="dv-h">Assume</h3><ul><li>The stake is not diluted <span class="dv-breaks">Diluted three times, about 33%</span></li><li>One sale pays everything out <span class="dv-breaks">Dividends or a partial sale spread it</span></li><li>The bank loan runs the same years <span class="dv-breaks">Most loans run shorter</span></li></ul></div>
     </div>
-    <ol class="dv-steps"><li><span class="dv-eq"><var>multiple</var> = <span class="frac"><span><var>stake</var> × <var>exit</var></span><span><var>cheque</var></span></span></span><span class="dv-why">what the investor takes out per euro</span></li><li><span class="dv-eq"><var>cost a year</var> = <var>multiple</var><sup>1 ÷ <var>years</var></sup> − 1</span><span class="dv-why">the same multiple as a yearly rate</span></li><li><span class="dv-eq"><var>bank</var> = <var>cheque</var> × (1 + <var>rate</var>)<sup><var>years</var></sup></span><span class="dv-why">what a loan costs over the same years</span></li></ol>
+    <ol class="dv-steps"><li><span class="dv-eq"><var>M</var> = <span class="frac"><span><var>s</var> <var>E</var></span><span><var>C</var></span></span></span><span class="dv-why">what the investor takes out per euro</span></li><li><span class="dv-eq">(1 + <var>r</var>)<sup><var>t</var></sup> = <var>M</var></span><span class="dv-why">the same multiple as a yearly rate</span></li><li><span class="dv-eq"><var>r</var> = <var>M</var><sup>1 ÷ <var>t</var></sup> − 1</span><span class="dv-why">solve step 2 for <var>r</var></span></li><li><span class="dv-eq"><var>B</var> = <var>C</var> (1 + <var>i</var>)<sup><var>t</var></sup></span><span class="dv-why">what a loan costs over the same years</span></li></ol>
   </div>
   <footer class="prov" data-kind="Framework">The yearly cost of a stake, from the multiple and the years to the sale.</footer>
   </section>
@@ -3895,7 +3989,7 @@ The Team record, two tables. If it does not exist, create both.
     <h2 class="title">Investor money costs <span class="mark">47% a year</span>, a bank loan 4%</h2>
   </div>
   <div class="content">
-    <div class="dv-numbers"><h3 class="dv-h">With numbers</h3><ol class="dv-steps"><li><span class="dv-eq"><span data-calc="stake">20%</span> × €<span data-calc="(exit)/1000000">50</span>m ÷ €<span data-calc="(cheque)/1000000">1</span>m = <b data-calc="stake*exit/cheque">10×</b></span><span class="dv-why">the worked example</span></li><li><span class="dv-eq">10<sup>1 ÷ 6</sup> − 1 = <b data-calc="(stake*exit/cheque)**(1/years)-1">47%</b> a year</span><span class="dv-why">six years</span></li><li><span class="dv-eq">sold for €<span data-calc="(500000000)/1000000">500</span>m, 100<sup>1 ÷ 6</sup> − 1 = <b data-calc="(stake*500000000/cheque)**(1/years)-1">115%</b></span><span class="dv-why">a great sale</span></li><li><span class="dv-eq">bank, €<span data-calc="(cheque)/1000000">1</span>m × 1.0404<sup>6</sup> = <b>€<span data-calc="(cheque*(1+rate)**years)/1000000">1.27</span>m</b></span><span class="dv-why">4.04% a year</span></li></ol></div>
+    <div class="dv-numbers"><h3 class="dv-h">With numbers</h3><ol class="dv-steps"><li><div class="eq"><span class="t"><b data-calc="stake">20%</b><i><var>s</var></i></span><span class="op">×</span><span class="t"><b>€<span data-calc="(exit)/1000000">50</span>m</b><i><var>E</var></i></span><span class="op">÷</span><span class="t"><b>€<span data-calc="(cheque)/1000000">1</span>m</b><i><var>C</var></i></span><span class="op">=</span><span class="t res"><b data-calc="stake*exit/cheque">10×</b><i><var>M</var></i></span></div><span class="dv-why">the worked example</span></li><li><div class="eq"><span class="t"><b><span data-calc="stake*exit/cheque">10</span><sup>1 ÷ <span data-calc="years">6</span></sup></b><i><var>M</var><sup>1 ÷ <var>t</var></sup></i></span><span class="op">−</span><span class="t"><b>1</b><i></i></span><span class="op">=</span><span class="t res"><b data-calc="(stake*exit/cheque)**(1/years)-1">47%</b><i><var>r</var>, a year</i></span></div><span class="dv-why">six years</span></li><li><div class="eq"><span class="t"><b><span data-calc="stake*500000000/cheque">100</span><sup>1 ÷ 6</sup></b><i><var>M</var>, sold for €<span data-calc="(500000000)/1000000">500</span>m</i></span><span class="op">−</span><span class="t"><b>1</b><i></i></span><span class="op">=</span><span class="t res"><b data-calc="(stake*500000000/cheque)**(1/years)-1">115%</b><i><var>r</var></i></span></div><span class="dv-why">a great sale</span></li><li><div class="eq"><span class="t"><b>€<span data-calc="(cheque)/1000000">1</span>m</b><i><var>C</var></i></span><span class="op">×</span><span class="t"><b><span data-calc="1+rate">1.0404</span><sup>6</sup></b><i>(1 + <var>i</var>)<sup><var>t</var></sup></i></span><span class="op">=</span><span class="t res"><b>€<span data-calc="(cheque*(1+rate)**years)/1000000">1.27</span>m</b><i><var>B</var></i></span></div><span class="dv-why">the bank at 4.04% a year</span></li></ol></div>
     <div class="dv-try"><h3 class="dv-h">Try it</h3><p class="dv-sheet"><code>=(20%*50/1)^(1/6)-1</code><code>=1000000*(1+4.04%)^6</code></p></div>
     <p class="dv-uses">Used on <a data-slide-ref="m12-first-time-founders-want-an-investor" href="#m12-first-time-founders-want-an-investor">first vs. second-timers</a>. Growth that compounds, <a href="../01-team-foundations/M01_Lecture_Team-Foundations.html#m01-derive-compounding">compounding</a></p>
   </div>
@@ -4145,12 +4239,19 @@ window.AEAnchors["build-measure-learn"] = {
       "</svg>"
   };
 
-  /* Lean Startup, problem-oriented approach, legacy slide 118, redrawn as an
-     illustration composite. The legacy photos are stock images, so the
-     redraw uses pictograms. Parts: solution, problem. */
+  /* Lean Startup, problem-oriented approach, legacy slide 118, redrawn as pictograms
+     (the legacy photos are stock images). Redrawn again on Bastian's feedback of
+     2026-12-15 ("still very ugly and hard to comprehend what this is supposed to show"):
+     the two halves now mirror each other. Left, solution oriented: a founder in love with
+     one product pushes it out at people who never asked (grey, a question mark each).
+     Right, problem oriented: one person's problem in the middle and six kinds of answer
+     pointing in, the best one picked. Out from one product against in to one person.
+     The product stays the legacy banana, his joke on the slide.
+     Parts: solution, problem. */
   (function () {
-    function person(x, y, cls) {
-      return '<g class="pict ' + cls + '"><circle cx="' + x + '" cy="' + (y - 52) + '" r="34"/><path d="M' + (x - 52) + " " + (y + 70) + " Q" + (x - 52) + " " + (y - 10) + " " + x + " " + (y - 10) + " Q" + (x + 52) + " " + (y - 10) + " " + (x + 52) + " " + (y + 70) + ' Z"/></g>';
+    function person(x, y, cls, s) { // head centre at y - 52 s, feet at y + 70 s
+      s = s || 1;
+      return '<g class="pict ' + cls + '" transform="translate(' + x + "," + y + ") scale(" + s + ')"><circle cx="0" cy="-52" r="34"/><path d="M-52 70 Q-52 -10 0 -10 Q52 -10 52 70 Z"/></g>';
     }
     var icons = {
       tech: '<rect x="18" y="18" width="44" height="44" rx="6"/><path d="M28 8v10M40 8v10M52 8v10M28 62v10M40 62v10M52 62v10M8 28h10M8 40h10M8 52h10M62 28h10M62 40h10M62 52h10"/>',
@@ -4160,36 +4261,61 @@ window.AEAnchors["build-measure-learn"] = {
       bundle: '<rect x="10" y="40" width="34" height="30" rx="4"/><rect x="36" y="12" width="34" height="30" rx="4"/><rect x="30" y="36" width="20" height="16" rx="3"/>',
       education: '<path d="M40 14 L74 30 L40 46 L6 30 Z M20 37 V56 Q40 68 60 56 V37 M70 32 V54"/>'
     };
-    function tile(key, x, y, label) {
-      return '<g transform="translate(' + (x - 40) + "," + y + ')"><rect class="tile" x="-10" y="-10" width="100" height="100" rx="18"/><g class="icon-l">' + icons[key] + "</g></g>" + text("note strong", x, y + 122, label, "middle");
+    var MUTED = "var(--muted-foreground)";
+    var defs = "<defs>" + [["po-muted", MUTED], ["po-blue", "var(--primary)"], ["po-purple", "var(--diagram-purple)"]].map(function (m) {
+      return '<marker id="ae-' + m[0] + '" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:' + m[1] + '"/></marker>';
+    }).join("") + "</defs>";
+    function tile(key, x, y, label, best, style, ink) { // a 100 px tile centred on x, top at y
+      var rect = best ? ' style="fill:var(--primary);stroke:var(--primary)"' : style || "", pen = best ? "var(--primary-foreground)" : ink;
+      return '<g transform="translate(' + (x - 40) + "," + y + ')"><rect class="tile" x="-10" y="-10" width="100" height="100" rx="18"' + rect + '/>' +
+        '<g class="icon-l">' + (pen ? icons[key].replace(/<(path|rect)/g, '<$1 style="stroke:' + pen + '"') : icons[key]) + "</g></g>" +
+        '<text class="note strong" x="' + x + '" y="' + (y + 122) + '" text-anchor="middle"' + (best ? ' style="fill:var(--primary)"' : "") + ">" + label + "</text>";
     }
-    var hub = [1060, 240], hw = 180, hh = 130;
-    var spokes = [["tech", 1520, 100, "Technologies"], ["org", 1520, 290, "Organization"], ["product", 880, 470, "Products"],
-      ["service", 1090, 470, "Services"], ["bundle", 1300, 470, "Bundles"], ["education", 1500, 470, "Education"]];
-    function edge(cx, cy, ex, ey, dx, dy) { // where the line from the centre leaves a box of half size ex, ey
-      var t = Math.min(ex / Math.max(Math.abs(dx), 0.001), ey / Math.max(Math.abs(dy), 0.001));
-      return [cx + dx * t, cy + dy * t];
+    function arrowTo(x1, y1, x2, y2, cut1, cut2, cls, marker, style) { // a line between two centres, cut short at both ends
+      var dx = x2 - x1, dy = y2 - y1, d = Math.sqrt(dx * dx + dy * dy);
+      var ax = x1 + dx * cut1 / d, ay = y1 + dy * cut1 / d, bx = x2 - dx * cut2 / d, by = y2 - dy * cut2 / d;
+      return '<path class="' + cls + '" d="M' + ax.toFixed(0) + " " + ay.toFixed(0) + " L" + bx.toFixed(0) + " " + by.toFixed(0) + '" marker-end="url(#ae-' + marker + ')" style="' + style + '"/>';
     }
-    var right = '<g class="part" data-node="problem">' + text("cap-t t-blue", 1180, 30, "Problem oriented", "middle") +
-      '<rect class="tile" x="' + (hub[0] - hw) + '" y="' + (hub[1] - hh) + '" width="' + 2 * hw + '" height="' + 2 * hh + '" rx="22"/>' +
-      person(hub[0], 214, "p-blue") + '<path class="stress" d="M1100 118 L1110 136 L1120 122 L1130 140 L1140 126"/>' +
-      text("note strong", hub[0], 318, "Work pressure,", "middle") + text("note strong", hub[0], 352, "lack of balance", "middle");
-    spokes.forEach(function (sp) {
-      var dx = sp[1] - hub[0], dy = (sp[2] + 40) - hub[1];
-      var a = edge(hub[0], hub[1], hw + 12, hh + 12, dx, dy), b = edge(sp[1], sp[2] + 40, 62, 62, -dx, -dy);
-      right += '<path class="line dash" d="M' + a[0].toFixed(0) + " " + a[1].toFixed(0) + " L" + b[0].toFixed(0) + " " + b[1].toFixed(0) + '" marker-end="url(#ae-arrow)"/>' + tile(sp[0], sp[1], sp[2], sp[3]);
+    function sub(x, y, t) { return '<text class="note" x="' + x + '" y="' + y + '" text-anchor="middle" style="fill:' + MUTED + '">' + t + "</text>"; }
+
+    // Left: one product pushed out at people who never asked.
+    var left = '<g class="part" data-node="solution">' +
+      '<text class="cap-t t-purple" x="400" y="34" text-anchor="middle">Solution oriented</text>' + sub(400, 74, "Start from a product, then look for people") +
+      '<path class="bubble" d="M40 112 H470 Q490 112 490 132 V178 Q490 198 470 198 H156 L124 228 L128 198 H60 Q40 198 40 178 V132 Q40 112 60 112 Z"/>' +
+      '<text class="note" x="64" y="166">“I love it. Everybody will love it.”</text>' +
+      person(118, 352, "p-purple") +
+      '<path class="banana" transform="translate(300,330) scale(1.25) translate(-130,-414)" d="M60 400 Q110 470 190 410 Q200 398 196 388 Q150 430 92 392 Q80 380 70 384 Z"/>' +
+      '<text class="note strong" x="300" y="412" text-anchor="middle">Your product</text>';
+    [[680, 210], [680, 380], [680, 550]].forEach(function (p) {
+      left += arrowTo(376, 336, p[0], p[1] - 20, 8, 80, "line dash", "po-purple", "stroke:var(--diagram-purple);stroke-width:4") +
+        person(p[0], p[1], "p-grey", 0.62) +
+        '<text x="' + (p[0] + 58) + '" y="' + (p[1] - 26) + '" style="font:800 52px var(--font-sans);fill:' + MUTED + '">?</text>';
     });
-    right += "</g>";
-    var left = '<g class="part" data-node="solution">' + text("cap-t t-purple", 380, 30, "Solution oriented", "middle") +
-      person(110, 210, "p-purple") +
-      '<path class="banana" d="M60 400 Q110 470 190 410 Q200 398 196 388 Q150 430 92 392 Q80 380 70 384 Z"/>' +
-      '<path class="bubble" d="M240 90 H740 Q760 90 760 110 V430 Q760 450 740 450 H260 Q240 450 240 430 V240 L208 214 L240 196 Z"/>' +
-      lines("note", 270, 140, ["I developed this great product.", "I love it.", "Everybody will love it.", "Because I love it.", "My next version will be made", "from aluminum."], 52) + "</g>";
+    left = left.replace(/<g class="pict p-grey"/g, '<g class="pict p-grey" style="fill:hsl(220 14% 78%)"') + "</g>";
+
+    // Right: one person's problem, every kind of answer pointing in, the best one picked.
+    var cx = 1240, cy = 290, R = 146;
+    var right = '<g class="part" data-node="problem">' +
+      '<text class="cap-t t-blue" x="1240" y="34" text-anchor="middle">Problem oriented</text>' + sub(1240, 74, "Start from a problem, then pick the best answer") +
+      '<circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" style="fill:var(--primary-tint);stroke:var(--primary-line);stroke-width:2"/>' +
+      person(cx, cy - 22, "p-blue", 0.74) + '<path class="stress" d="M1270 196 L1280 214 L1290 200 L1300 218 L1310 204"/>' +
+      '<text class="note strong" x="' + cx + '" y="' + (cy + 70) + '" text-anchor="middle">Work pressure,</text>' +
+      '<text class="note strong" x="' + cx + '" y="' + (cy + 104) + '" text-anchor="middle">lack of balance</text>';
+    var answers = [["tech", 960, 124, "Technologies"], ["org", 960, 330, "Organization"], ["education", 1060, 470, "Education"],
+      ["product", 1520, 124, "Products"], ["service", 1520, 330, "Services", true], ["bundle", 1420, 470, "Bundles"]];
+    answers.forEach(function (a) {
+      right += arrowTo(a[1], a[2] + 40, cx, cy, 64, R + 8, a[4] ? "line" : "line dash", a[4] ? "po-blue" : "po-muted",
+        a[4] ? "stroke:var(--primary);stroke-width:7" : "stroke:" + MUTED + ";stroke-width:4") + tile(a[0], a[1], a[2], a[3], a[4]);
+    });
+    // The pick: a check on the best answer.
+    right += '<circle cx="1572" cy="324" r="22" style="fill:var(--background);stroke:var(--primary);stroke-width:4"/>' +
+      '<path d="M1561 324 L1569 333 L1584 315" style="fill:none;stroke:var(--primary);stroke-width:5;stroke-linecap:round;stroke-linejoin:round"/>' +
+      '<text class="note" x="1520" y="484" text-anchor="middle" style="fill:var(--primary);font-weight:700">picked</text></g>';
     A["problem-oriented"] = {
       title: "Lean Startup, a problem-oriented approach",
       source: "Bastian Burger, course material, legacy slide 118, redrawn with pictograms.",
       steps: ["solution", "problem"],
-      svg: '<svg viewBox="0 0 1640 620" role="img" aria-label="Solution oriented, a founder in love with a product, versus problem oriented, many kinds of solutions to one pain">' + DEFS +
+      svg: '<svg viewBox="0 0 1640 620" role="img" aria-label="Solution oriented: a founder loves one product and pushes it at people who never asked for it. Problem oriented: one person with work pressure and no balance in the middle, and six kinds of answer pointing in, technologies, organization, education, products, services and bundles, with the best one, services, picked">' + defs +
         left + '<path class="divider" d="M820 10 L820 610"/>' + right + "</svg>"
     };
   })();
@@ -5028,101 +5154,112 @@ window.AEAnchors["build-measure-learn"] = {
    the same slots after legacy 709 (team coordination in the morning, customers, building moved
    back, admin growing), shown in Product management (M10). The state "raise" is that day while
    Founder 1 raises, after legacy 949 (investor calls from 10:00 to 17:00, the others keep the
-   customers), shown in Fundraising and Demo Day (M12). Each state brings its own legend. */
+   customers), shown in Fundraising and Demo Day (M12). Each state brings its own legend.
+   Bastian, 2026-12-15: still "not harmonised with other iterations", and "the further along
+   we get, the more options we should show". Every stage now speaks one vocabulary, what an
+   hour goes to (Customers, Product, Team, Investors, Admin, Together), so the day visibly
+   turns from customers and product to team and investors. His legacy yellow of months 1
+   to 6 and the M09 chapter colours of the paid day gave way to it. mix gives the
+   founder-hours per kind and stage for the stage line on the slides (deck.js). */
 (function () {
   var A = window.AEAnchors = window.AEAnchors || {};
   var T0 = 150, CW = 492, GAP = 5, TOP = 52, RH = 47, RG = 5;
   var hours = ["9:00", "10:00", "13:00", "15:00", "16:00", "17:00", "19:00", "20:00"];
-  var early = [
-    ["Co-founder alignment", "Co-founder alignment", "Co-founder alignment"],
-    ["Customer interview", "Create content", "Customer interview"],
-    ["Schedule new interviews", "Engage with community", "Build product"],
-    ["Customer interview", "Update landing page", "Build product"],
-    ["Customer interview", "Customer interview", "Build product (ship)"],
-    ["Customer interview", "Customer interview", "Document learnings"],
-    ["Joint learnings", "Joint learnings", "Joint learnings"],
-    ["Administrative work", "Administrative work", "Administrative work"]
-  ];
-  // Rows 2 to 4 (13:00 to 16:00) and row 7 (20:00) change once customers pay. [text, job] per founder.
-  var today = {
-    2: [["Run the price test", "sell"], ["Answer their requests", "shape"], ["Build the Now story", "build"]],
-    3: [["Shorten the path to paid", "sell"], ["Write user stories", "shape"], ["Test, then review", "build"]],
-    4: [["Sell it a second time", "sell"], ["Rank the board", "shape"], ["Ship from main", "build"]],
-    7: [["Invoices and receipts", "admin"], ["Invoices and receipts", "admin"], ["Invoices and receipts", "admin"]]
+  // One vocabulary in every stage (Bastian, 2026-12-15: the day "is not harmonised with
+  // other iterations"): what an hour is spent on, never a chapter of one deck. The jobs
+  // (data-group sell, shape, build, admin) keep the corner miniatures of Prototype to
+  // product (M09) working.
+  var KIND = {
+    cust: ["c-blue", "lbl sm", "Customers"], product: ["c-navy", "lbl sm", "Product"], team: ["c-purple", "lbl sm", "Team"],
+    invest: ["c-ink", "lbl sm", "Investors"], admin: ["c-yellow", "lbl sm dark", "Admin"], soft: ["c-soft", "lbl xs dark", "Together"]
   };
-  var COL = { sell: ["c-blue", "lbl sm"], shape: ["c-purple", "lbl sm"], build: ["c-navy", "lbl sm"], admin: ["c-yellow", "lbl sm dark"] };
+  var ORDER = ["cust", "product", "team", "invest", "admin", "soft"];
+  var HOURS = [1, 3, 2, 1, 1, 2, 1, 1]; // 9:00 to 21:00, the length of each row's slot
+  function three(txt, k) { return [[txt, k], [txt, k], [txt, k]]; }
+  var early = [
+    three("Co-founder alignment", "soft"),
+    [["Customer interview", "cust"], ["Create content", "cust"], ["Customer interview", "cust"]],
+    [["Schedule new interviews", "cust"], ["Engage with community", "cust"], ["Build product", "product"]],
+    [["Customer interview", "cust"], ["Update landing page", "cust"], ["Build product", "product"]],
+    [["Customer interview", "cust"], ["Customer interview", "cust"], ["Build product (ship)", "product"]],
+    [["Customer interview", "cust"], ["Customer interview", "cust"], ["Document learnings", "soft"]],
+    three("Joint learnings", "soft"),
+    three("Administrative work", "admin")
+  ];
+  // Rows 2 to 4 (13:00 to 16:00) and row 7 (20:00) change once customers pay. [text, job, kind] per founder.
+  var today = {
+    2: [["Run the price test", "sell", "cust"], ["Answer their requests", "shape", "cust"], ["Build the Now story", "build", "product"]],
+    3: [["Shorten the path to paid", "sell", "cust"], ["Write user stories", "shape", "product"], ["Test, then review", "build", "product"]],
+    4: [["Sell it a second time", "sell", "cust"], ["Rank the board", "shape", "product"], ["Ship from main", "build", "product"]],
+    7: [["Invoices and receipts", "admin", "admin"], ["Invoices and receipts", "admin", "admin"], ["Invoices and receipts", "admin", "admin"]]
+  };
+  var paid = early.map(function (row, r) { return row.map(function (c, i) { return today[r] ? [today[r][i][0], today[r][i][2]] : c; }); });
   function cx(c) { return T0 + c * (CW + GAP); }
   function ry(r) { return TOP + r * (RH + RG); }
-  function cell(r, c, cls, lbl, t) {
-    return '<rect class="shape ' + cls + '" x="' + cx(c) + '" y="' + ry(r) + '" width="' + CW + '" height="' + RH + '" rx="8"/>' +
-      '<text class="' + lbl + '" x="' + (cx(c) + CW / 2) + '" y="' + (ry(r) + RH / 2 + 1) + '">' + t + "</text>";
+  function cell(r, c, k, t) {
+    return '<rect class="shape ' + KIND[k][0] + '" x="' + cx(c) + '" y="' + ry(r) + '" width="' + CW + '" height="' + RH + '" rx="8"/>' +
+      '<text class="' + KIND[k][1] + '" x="' + (cx(c) + CW / 2) + '" y="' + (ry(r) + RH / 2 + 1) + '">' + t + "</text>";
   }
   // Whole-day states, [text, kind] per founder and row: the growth phase (M10) and a raise (M12).
-  var KIND = { team: ["c-purple", "lbl sm"], cust: ["c-blue", "lbl sm"], build: ["c-navy", "lbl sm"], admin: ["c-yellow", "lbl sm dark"], invest: ["c-ink", "lbl sm"], soft: ["c-soft", "lbl xs dark"] };
-  function three(txt, k) { return [[txt, k], [txt, k], [txt, k]]; }
   var growth = [
     three("Team stand-up", "team"),
     [["Customer calls", "cust"], ["Customer calls", "cust"], ["Team coordination", "team"]],
-    [["Sell to new customers", "cust"], ["Answer user requests", "cust"], ["Review the team's code", "build"]],
-    [["Sell to new customers", "cust"], ["Write and rank bets", "team"], ["Steer the agents", "build"]],
-    [["Team coordination", "team"], ["Customer calls", "cust"], ["Ship one bet", "build"]],
+    [["Sell to new customers", "cust"], ["Answer user requests", "cust"], ["Review the team's code", "product"]],
+    [["Sell to new customers", "cust"], ["Write and rank bets", "team"], ["Steer the agents", "product"]],
+    [["Team coordination", "team"], ["Customer calls", "cust"], ["Ship one bet", "product"]],
     three("Hiring", "team"),
     three("Joint learnings", "soft"),
     three("Books, payroll and tax", "admin")
   ];
   var raise = [
     three("Team stand-up", "team"),
-    [["Investor call", "invest"], ["Customer calls", "cust"], ["Build the demo", "build"]],
-    [["Schedule investor calls", "invest"], ["Sell to new customers", "cust"], ["Review the team's code", "build"]],
-    [["Investor call", "invest"], ["Sell to new customers", "cust"], ["Steer the agents", "build"]],
-    [["Investor call", "invest"], ["Customer calls", "cust"], ["Ship one bet", "build"]],
+    [["Investor call", "invest"], ["Customer calls", "cust"], ["Build the demo", "product"]],
+    [["Schedule investor calls", "invest"], ["Sell to new customers", "cust"], ["Review the team's code", "product"]],
+    [["Investor call", "invest"], ["Sell to new customers", "cust"], ["Steer the agents", "product"]],
+    [["Investor call", "invest"], ["Customer calls", "cust"], ["Ship one bet", "product"]],
     [["Assemble investor info", "invest"], ["Hiring", "team"], ["Hiring", "team"]],
     three("Joint learnings", "soft"),
     three("Books, payroll and tax", "admin")
   ];
-  function chipRow(list, y) {
-    var o = "";
-    var w = Math.min(330, Math.floor((1640 - T0 - 20 * (list.length - 1)) / list.length));
-    list.forEach(function (ch, k) {
-      var x = T0 + k * (w + 20);
-      o += '<rect class="shape ' + ch[0] + '" x="' + x + '" y="' + y + '" width="' + w + '" height="44" rx="22"/>' +
-        '<text class="' + ch[1] + '" x="' + (x + w / 2) + '" y="' + (y + 23) + '">' + ch[2] + "</text>";
+  // How a day splits, in founder-hours per kind, for the stage line on the slides (deck.js).
+  function mix(rows) {
+    var h = {};
+    rows.forEach(function (row, r) { row.forEach(function (c) { h[c[1]] = (h[c[1]] || 0) + HOURS[r]; }); });
+    return ORDER.filter(function (k) { return h[k]; }).map(function (k) { return [k, KIND[k][0], KIND[k][2], h[k]]; });
+  }
+  function legendOf(rows, y) {
+    var used = mix(rows), o = "", w = Math.floor((1640 - T0 - 20 * (ORDER.length - 1)) / ORDER.length); // one size in every stage
+    used.forEach(function (u, k) {
+      var x = T0 + k * (w + 20), kd = KIND[u[0]];
+      o += '<rect class="shape ' + kd[0] + '" x="' + x + '" y="' + y + '" width="' + w + '" height="44" rx="22"/>' +
+        '<text class="' + (u[0] === "soft" ? "lbl sm dark" : kd[1]) + '" x="' + (x + w / 2) + '" y="' + (y + 23) + '">' + kd[2] + "</text>";
     });
     return o;
   }
-  function stateDay(node, rows, chips, y) {
+  function stateDay(node, rows, y) {
     var g = "";
-    rows.forEach(function (row, r) { row.forEach(function (c, i) { g += cell(r, i, KIND[c[1]][0], KIND[c[1]][1], c[0]); }); });
-    return '<g class="part opt state" data-node="' + node + '">' + g + '<g class="legend">' + chipRow(chips, y) + "</g></g>";
+    rows.forEach(function (row, r) { row.forEach(function (c, i) { g += cell(r, i, c[1], c[0]); }); });
+    return '<g class="part opt state" data-node="' + node + '">' + g + '<g class="legend">' + legendOf(rows, y) + "</g></g>";
   }
-  var head = "", e = "", t = "", legendY = ry(8) + 6;
+  var head = "", t = "", legendY = ry(8) + 6;
   [0, 1, 2].forEach(function (c) { head += '<text class="cap-t" x="' + (cx(c) + CW / 2) + '" y="30" text-anchor="middle">Founder ' + (c + 1) + "</text>"; });
   hours.forEach(function (h, r) { head += '<text class="note" x="' + (T0 - 22) + '" y="' + (ry(r) + RH / 2 + 9) + '" text-anchor="end">' + h + "</text>"; });
-  early.forEach(function (row, r) {
-    var hot = (r >= 2 && r <= 4) || r === 7;
-    row.forEach(function (txt, c) { e += cell(r, c, hot ? "c-sticky" : "c-soft", "lbl xs dark", txt); });
-    row.forEach(function (txt, c) {
-      var now = today[r] ? today[r][c] : null, job = now ? now[1] : "";
-      t += '<g class="part base" data-node="f' + (c + 1) + "-" + r + '" data-group="founder-' + (c + 1) + (job ? " " + job : "") + '">' +
-        (now ? cell(r, c, COL[job][0], COL[job][1], now[0]) : cell(r, c, "c-soft", "lbl xs dark", txt)) + "</g>";
+  paid.forEach(function (row, r) {
+    row.forEach(function (c, i) {
+      var job = today[r] ? today[r][i][1] : "";
+      t += '<g class="part base" data-node="f' + (i + 1) + "-" + r + '" data-group="founder-' + (i + 1) + (job ? " " + job : "") + '">' + cell(r, i, c[1], c[0]) + "</g>";
     });
   });
-  var chips = [["c-blue", "lbl sm", "Price it · Sell it"], ["c-purple", "lbl sm", "Shape it"], ["c-navy", "lbl sm", "Keep it · Run it"], ["c-yellow", "lbl sm dark", "Protect it"]], legend = "";
-  chips.forEach(function (ch, k) {
-    var w = 330, x = T0 + k * (w + 20);
-    legend += '<rect class="shape ' + ch[0] + '" x="' + x + '" y="' + legendY + '" width="' + w + '" height="44" rx="22"/>' +
-      '<text class="' + ch[1] + '" x="' + (x + w / 2) + '" y="' + (legendY + 23) + '">' + ch[2] + "</text>";
-  });
+  var legend = legendOf(paid, legendY);
   A["founder-day"] = {
     title: "Three founders, one day",
     source: "Bastian Burger, course material, legacy slides 495, 709 and 949. The day once customers pay is drawn for Prototype to product (M09), the growth phase for Product management (M10), the raise for Fundraising and Demo Day (M12).",
     steps: ["sell", "shape", "build", "admin", "founder-1", "founder-2", "founder-3", "early", "growth", "raise"],
     svg: '<svg viewBox="0 0 1640 ' + (legendY + 50) + '" role="img" aria-label="The day of three founders from 9:00 to 20:00. All three align at 9:00, share what they learned at 19:00 and do admin at 20:00. Until customers pay: Founder 1 interviews customers all day, Founder 2 creates content, works the community and the landing page, Founder 3 interviews in the morning and builds in the afternoon. Once customers pay, the afternoon changes: Founder 1 runs the price test, shortens the path to paid and sells it a second time, Founder 2 answers requests, writes user stories and ranks the board, Founder 3 builds the Now story, tests, reviews and ships from main, and the admin hour is invoices and receipts. In the growth phase stand-ups, team coordination, hiring, user requests and bets fill the day, the customers keep their calls, building moves to reviewing and steering, and the admin hour grows to books, payroll and tax. During a raise Founder 1 is in investor calls from 10:00 to 17:00 while the other two keep the customers and the build">' +
-      head + '<g class="part opt state" data-node="early">' + e +
-      '<text class="note" x="' + T0 + '" y="' + (legendY + 32) + '">Months 1 to 6, before customers pay</text></g>' +
-      stateDay("growth", growth, [["c-blue", "lbl sm", "Customers"], ["c-purple", "lbl sm", "Team"], ["c-navy", "lbl sm", "Build"], ["c-yellow", "lbl sm dark", "Admin"]], legendY) +
-      stateDay("raise", raise, [["c-ink", "lbl sm", "Investors"], ["c-blue", "lbl sm", "Customers"], ["c-purple", "lbl sm", "Team"], ["c-navy", "lbl sm", "Build"], ["c-yellow", "lbl sm dark", "Admin"]], legendY) +
-      t + '<g class="base legend">' + legend + "</g></svg>"
+      head + stateDay("early", early, legendY) + stateDay("growth", growth, legendY) + stateDay("raise", raise, legendY) +
+      t + '<g class="base legend">' + legend + "</g></svg>",
+    // Founder-hours per kind and stage, keyed by data-active ("" is the day once customers pay).
+    mix: { early: mix(early), "": mix(paid), growth: mix(growth), raise: mix(raise) }
   };
 })();
 
@@ -5579,7 +5716,6 @@ window.AEAnchors["build-measure-learn"] = {
     var link = make("a", "clip-link", esc(short));
     link.href = "https://" + short;
     f.appendChild(link);
-    if (location.protocol === "file:") f.appendChild(make("span", "clip-note room-only", '<span class="icon icon-link" aria-hidden="true"></span>Opens on YouTube'));
     f.appendChild(make("span", "clip-remote", "Playing in the room"));
   });
 
@@ -5776,6 +5912,92 @@ window.AEAnchors["build-measure-learn"] = {
     });
   }
   resolveTransferRefs(deck, false);
+
+  /* ---------- Back from the appendix (derivation slides) ---------- */
+  // Bastian, 2026-12-15: "Mathematic derivations in the appendix should be able to throw
+  // you back to the slide where it is needed". Each derivation slide, and its
+  // continuation, carries a "Back to" line in its head with every slide of this deck that
+  // links to it, a working link in the PDF too. Arriving by one of those links lights the
+  // one you came from and returns to its build step. Opened from another deck by the
+  // jump, it also offers the way back there, as R does.
+  var dvGroups = {}, dvRootOf = {}, dvFrom = null;
+  slides.forEach(function (s, i) {
+    if (s.dataset.archetype !== "derivation") return;
+    var root = s.dataset.continues || s.id;
+    if (!root) return;
+    (dvGroups[root] = dvGroups[root] || []).push(i);
+    dvRootOf[root] = root;
+    if (s.id) dvRootOf[s.id] = root;
+  });
+  Object.keys(dvGroups).forEach(function (root) {
+    // A link to any page of the proof counts, so a slide that jumps straight to page 3
+    // gets its way back too (review of 2026-12-15, M01 #20 and #22).
+    var ids = Object.keys(dvRootOf).filter(function (id) { return dvRootOf[id] === root; });
+    var users = [], sel = ids.map(function (id) { return 'a[href="#' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]'; }).join(", ");
+    slides.forEach(function (s, i) {
+      if (dvGroups[root].indexOf(i) >= 0) return;
+      // A slide uses the proof when its content links it. Divider agendas, the tracker and
+      // other navigation link the appendix chapter too and do not count (M02, 2026-12-15).
+      var uses = Array.prototype.some.call(s.querySelectorAll(sel), function (a) { return !a.closest(".agenda, nav, .tracker, .dv-back"); });
+      if (!uses) return;
+      if (studentPrint && s.hasAttribute("data-hold")) return;
+      if (!s.id) s.id = "ae-slide-" + (i + 1);
+      users.push(i);
+    });
+    dvGroups[root].forEach(function (i) {
+      var head = slides[i].querySelector(":scope > .head");
+      if (!head) return;
+      var nav = make("nav", "dv-back"), lead = make("span", "dv-back-lead");
+      nav.setAttribute("aria-label", "Back to the slides that use this");
+      lead.innerHTML = '<i class="icon icon-arrow-left" aria-hidden="true"></i>Back to';
+      nav.appendChild(lead);
+      users.forEach(function (u) {
+        var t = slides[u].querySelector(".head .title, .title, h1, h2"), name = t ? t.textContent.trim().replace(/\s+/g, " ") : "";
+        var a = make("a", "dv-back-link");
+        a.href = "#" + slides[u].id;
+        a.dataset.goto = u;
+        a.dataset.back = "";
+        a.title = name;
+        // One user: its title, cut at a word to about 30 characters, so nothing is clipped. Several: numbers only.
+        var short = name.length > 32 ? name.slice(0, 30).replace(/\s+\S*$/, "").replace(/[,.:;·]$/, "") + "…" : name;
+        a.innerHTML = "<b>" + pad(slides[u]._logicalNumber) + "</b>" + (users.length === 1 && short ? '<span class="dv-back-name">' + esc(short) + "</span>" : "");
+        nav.appendChild(a);
+      });
+      var x = make("button", "dv-back-link dv-back-x room-only");
+      x.type = "button";
+      x.hidden = true;
+      x.addEventListener("click", function (e) { e.stopPropagation(); jumpBack(); });
+      nav.appendChild(x);
+      if (!users.length) nav.classList.add("is-empty");
+      head.appendChild(nav);
+    });
+  });
+  deck.addEventListener("click", function (e) {
+    var a = e.target.closest('a[href^="#"]');
+    if (!a || a.hasAttribute("data-goto")) return;
+    var id;
+    try { id = decodeURIComponent(a.getAttribute("href").slice(1)); } catch (x) { return; }
+    if (dvRootOf[id]) dvFrom = { root: dvRootOf[id], from: cur, step: step };
+  }, true);
+  function dvMark() {
+    if (!dvGroups) return;
+    var s = slides[cur], root = s && s.dataset.archetype === "derivation" ? s.dataset.continues || s.id : null;
+    if (!root || !dvGroups[root]) { dvFrom = null; return; }
+    if (dvFrom && dvFrom.root !== root) dvFrom = null;
+    s.querySelectorAll(".dv-back-link[data-goto]").forEach(function (a) {
+      a.classList.toggle("is-from", !!dvFrom && +a.dataset.goto === dvFrom.from);
+    });
+    var x = s.querySelector(".dv-back-x"), tr = typeof trail !== "undefined" && trail ? trail : [];
+    var last = tr.length ? tr[tr.length - 1] : null, other = false;
+    if (x && last && jumpBase) {
+      try { other = new URL(last.ref, jumpBase).pathname !== location.pathname; } catch (e) { other = false; }
+    }
+    if (x) {
+      x.hidden = !other;
+      if (other) x.innerHTML = "<b>" + esc(placeName(last)) + "</b>";
+      x.closest(".dv-back").classList.toggle("is-empty", !other && !s.querySelector(".dv-back-link[data-goto]"));
+    }
+  }
   deck.querySelectorAll("[data-transfer]").forEach(function (box) {
     var best = box.dataset.correct;
     box.querySelectorAll(".transfer-reasons li").forEach(function (li) {
@@ -5901,6 +6123,9 @@ window.AEAnchors["build-measure-learn"] = {
     t.textContent = fmt(t._left);
     t.classList.toggle("is-running", !!t._run);
     t.classList.toggle("is-done", t._left === 0);
+    t.classList.toggle("is-warn", t._left > 0 && t._left <= 60);
+    if (t._full) t._full();
+    if (t._mins) t._mins();
     if (t._breakTick) t._breakTick();
   }
   function setTimer(t, run, left, deadline) {
@@ -5932,6 +6157,77 @@ window.AEAnchors["build-measure-learn"] = {
     var end = t._run && t._breakTick ? t._deadline + (left - t._left) * 1000 : undefined;
     setTimer(t, !!t._run, left, end);
     timerSync(t);
+  }
+
+  // The read-out's countdown takes the whole screen once it runs (Bastian, 2026-12-15:
+  // "The countdown should take over the whole screen become yellow at the 1 minute mark
+  // and red at the 0:00 mark. Also start flashing when done"). Only a timer with
+  // data-full does, the read-out's. A click pauses and goes on, a click after 0:00 or
+  // the close button resets it and gives the slide back. It never prints.
+  function fullTimer(t) {
+    var s = t.closest("section.slide");
+    if (!s) return;
+    var box = make("div", "timer-full room-only"), digits = make("b", "tf-digits"), hint = make("span", "tf-hint");
+    var close = make("button", "tf-close");
+    close.type = "button";
+    close.setAttribute("aria-label", "Close the countdown");
+    close.title = "Close the countdown";
+    close.textContent = "\u00d7";
+    box.appendChild(digits);
+    box.appendChild(hint);
+    box.appendChild(close);
+    s.appendChild(box);
+    box.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      if (t._left === 0) { setTimer(t, false, t._total); timerSync(t); } else toggleTimer(t);
+    });
+    close.addEventListener("click", function (ev) { ev.stopPropagation(); setTimer(t, false, t._total); timerSync(t); });
+    t._full = function () {
+      var live = !!t._run || t._left < t._total;
+      digits.textContent = fmt(t._left);
+      box.classList.toggle("is-live", live);
+      box.classList.toggle("is-paused", live && !t._run && t._left > 0);
+      box.classList.toggle("is-warn", t._left > 0 && t._left <= 60);
+      box.classList.toggle("is-done", t._left === 0);
+      hint.textContent = t._left === 0 ? "Time. Click to close" : t._run ? "Click to pause" : "Paused · click to go on";
+    };
+  }
+  // The minutes in a timed slide's title change with − and + on hover, and the slide's
+  // timer follows (Bastian, 2026-12-15: "I want to be able to adjust the 3 minutes to
+  // other amounts of time with + or - when hovering over it"). Any slide whose title
+  // names its timer's minutes gets it, - and + keys too.
+  function titleMinutes(t) {
+    var s = t.closest("section.slide"), title = s && s.querySelector(".head .title");
+    if (!title) return;
+    var want = parseFloat(t.dataset.timer), walk = document.createTreeWalker(title, NodeFilter.SHOW_TEXT), n, m = null;
+    while ((n = walk.nextNode())) {
+      m = /(\d+(?:\.\d+)?)(\s*)(minutes?|min)\b/.exec(n.nodeValue);
+      if (m && parseFloat(m[1]) === want) break;
+      m = null;
+    }
+    if (!m) return;
+    var hit = n.splitText(m.index);
+    hit.splitText(m[0].length);
+    var box = make("span", "mins"), num = make("span", "mins-n"), unit = document.createTextNode(""), tools = make("span", "mins-tools room-only");
+    [["mins-minus", "One minute less", -1, "\u2212"], ["mins-plus", "One minute more", 1, "+"]].forEach(function (d) {
+      var b = make("button", "mins-step " + d[0]);
+      b.type = "button";
+      b.textContent = d[3];
+      b.title = d[1];
+      b.setAttribute("aria-label", d[1]);
+      b.addEventListener("click", function (ev) { ev.stopPropagation(); adjustTimer(t, d[2]); });
+      tools.appendChild(b);
+    });
+    num.appendChild(tools);
+    num.appendChild(document.createTextNode(""));
+    box.appendChild(num);
+    box.appendChild(unit);
+    hit.replaceWith(box);
+    t._mins = function () {
+      var v = Math.round(t._total / 60);
+      num.lastChild.nodeValue = String(v);
+      unit.nodeValue = m[2] + (m[3] === "min" ? "min" : v === 1 ? "minute" : "minutes");
+    };
   }
 
   /* ---------- Break clock ---------- */
@@ -5980,9 +6276,37 @@ window.AEAnchors["build-measure-learn"] = {
     if (t.tagName !== "BUTTON") t.setAttribute("role", "timer");
     t.title = "Click or press T to start and pause";
     t.addEventListener("click", function (ev) { ev.stopPropagation(); toggleTimer(t); });
+    if (t.hasAttribute("data-full")) fullTimer(t);
+    if (!t.closest(".break-clock")) titleMinutes(t);
     renderTimer(t);
   });
   deck.querySelectorAll(".break-clock[data-break]").forEach(function (b) { b._tick(); });
+
+  /* ---------- Stage line (founder's day) ---------- */
+  // Bastian, 2026-12-15: "the further along we get, the more options we should show to
+  // visually see how the work day evolves". A .stage-line control over a cornerstone with
+  // a mix (founder-day) carries, on each stage button, a slim bar of how that stage's day
+  // splits, so the whole evolution reads before a click. It prints, the active stage lit.
+  deck.querySelectorAll(".stage-line button[data-set]").forEach(function (b) {
+    var ex = b.closest("[data-explore]"), m = /^(\w+)=(\S+)$/.exec(b.dataset.set);
+    if (!ex || !m) return;
+    var pane = ex.querySelector('[data-when="' + b.dataset.set + '"] .anchor[data-anchor]');
+    var def = pane && anchors[pane.dataset.anchor], mix = def && def.mix && def.mix[pane.dataset.active || ""];
+    if (!mix) return;
+    var total = mix.reduce(function (a, k) { return a + k[3]; }, 0), bar = make("span", "stage-mix");
+    bar.setAttribute("aria-hidden", "true");
+    mix.forEach(function (k) {
+      var seg = make("i", "stage-seg " + k[1]);
+      seg.style.flexGrow = k[3];
+      seg.title = k[2] + " " + Math.round(100 * k[3] / total) + "%";
+      bar.appendChild(seg);
+    });
+    var label = make("span", "stage-name");
+    while (b.firstChild) label.appendChild(b.firstChild);
+    b.appendChild(label);
+    b.appendChild(bar);
+    b.title = mix.map(function (k) { return k[2] + " " + Math.round(100 * k[3] / total) + "%"; }).join(" · ");
+  });
 
   /* ---------- Click to explore (data-explore) ---------- */
   // An exhibit with a few prepared clicks (Bastian, 2026-12-03: "mit 2, 3 Prepared
@@ -6227,6 +6551,7 @@ window.AEAnchors["build-measure-learn"] = {
     step = n;
     railSync();
     updateTransferReturn();
+    dvMark();
     if (forward) fireConfetti(slides[i], n, entering);
     if (location.hash !== "#" + (i + 1)) history.replaceState(null, "", "#" + (i + 1));
     if (presenter) {
@@ -6268,7 +6593,8 @@ window.AEAnchors["build-measure-learn"] = {
       case "p": case "P": if (!presenter) openPresenter(); break;
       case "t": case "T": var t = slides[cur].querySelector(".timer[data-timer]"); if (t) toggleTimer(t); break;
       case "+": case "=": case "-": case "_":
-        var bt = slides[cur].querySelector(".break-clock .timer[data-timer]");
+        var bt = slides[cur].querySelector(".break-clock .timer[data-timer]") ||
+          [].filter.call(slides[cur].querySelectorAll(".timer[data-timer]"), function (x) { return x._mins; })[0];
         if (bt) { e.preventDefault(); adjustTimer(bt, e.key === "+" || e.key === "=" ? 1 : -1); }
         break;
       case "f": case "F":
@@ -6436,12 +6762,40 @@ window.AEAnchors["build-measure-learn"] = {
 
   /* ---------- Clips: play inside the slide (presenting) ---------- */
   // A click loads the player from www.youtube-nocookie.com with start, end, autoplay and
-  // no related videos. YouTube refuses an embed without a referrer, so a deck opened
-  // from file:// (a download, the student build) opens the video on YouTube at its
-  // start in a new tab instead, and its poster says so. The presenter view shows the
-  // poster, and its click plays the clip in the room's window. Leaving the slide stops
-  // and removes the player.
+  // no related videos. YouTube refuses an embed without a referrer (error 153), so a deck
+  // opened from file:// (a download, the student build) plays it through the relay page
+  // design/player.html at the course's web address, which embeds the same player
+  // (Bastian, 2026-12-15: "Youtube should be natively embedded into the slides not open
+  // in youtube"). The relay answers when it loads. A relay that does not answer within
+  // six seconds (offline, not published) gives way to a link that opens the clip on
+  // YouTube at its start. The address comes from <html data-clip-relay>, else the public
+  // course site. The presenter view shows the poster, and its click plays the clip in
+  // the room's window. Leaving the slide stops and removes the player.
   var embeds = /^https?:$/.test(location.protocol);
+  var RELAY = root.getAttribute("data-clip-relay") || "https://banburger.github.io/AmbitiousEntrepreneurship/player.html";
+  function clipWatch(f) {
+    var start = parseInt(f.dataset.start, 10) || 0;
+    return "https://www.youtube.com/watch?v=" + encodeURIComponent(f.dataset.id) + (start ? "&t=" + start + "s" : "");
+  }
+  function clipFallback(f) {
+    var p = f.querySelector(".clip-player");
+    if (p) p.remove();
+    var box = make("div", "clip-player clip-fallback", '<p>This clip plays in the slide once the course site is online.</p>');
+    var a = make("a", "clip-open", '<span class="icon icon-play" aria-hidden="true"></span>Play it on YouTube');
+    a.href = clipWatch(f);
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.addEventListener("click", function (ev) { ev.stopPropagation(); });
+    box.appendChild(a);
+    f.insertBefore(box, f.querySelector(".clip-stop"));
+  }
+  window.addEventListener("message", function (e) {
+    if (!e.data || e.data.aeRelay !== "ready") return;
+    clips.forEach(function (f) {
+      var p = f.querySelector("iframe.clip-player");
+      if (p && p.contentWindow === e.source) p._ready = true;
+    });
+  });
   function clipStop(f) {
     var p = f.querySelector(".clip-player"), x = f.querySelector(".clip-stop");
     if (p) p.remove();
@@ -6454,7 +6808,9 @@ window.AEAnchors["build-measure-learn"] = {
     clipStop(f);
     var q = "autoplay=1&rel=0&playsinline=1&modestbranding=1" + (start ? "&start=" + start : "") + (end > start ? "&end=" + end : "");
     var frame = make("iframe", "clip-player");
-    frame.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(id) + "?" + q;
+    frame.src = embeds ? "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(id) + "?" + q
+      : RELAY + "#v=" + encodeURIComponent(id) + (start ? "&s=" + start : "") + (end > start ? "&e=" + end : "");
+    if (!embeds) setTimeout(function () { if (frame.isConnected && !frame._ready) clipFallback(f); }, 6000);
     frame.title = "YouTube clip";
     frame.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture; fullscreen");
     frame.setAttribute("allowfullscreen", "");
@@ -6469,11 +6825,6 @@ window.AEAnchors["build-measure-learn"] = {
     var s = f.closest("section.slide");
     f.querySelector(".clip-play").addEventListener("click", function (ev) {
       ev.stopPropagation();
-      if (!embeds) {
-        var start = parseInt(f.dataset.start, 10) || 0;
-        window.open("https://www.youtube.com/watch?v=" + encodeURIComponent(f.dataset.id) + (start ? "&t=" + start + "s" : ""), "_blank", "noopener");
-        return;
-      }
       if (presenter) f.classList.add("is-remote");
       else clipPlay(f);
       post({ aeClip: true, i: slides.indexOf(s), k: clips.indexOf(f), play: true });
@@ -6508,12 +6859,12 @@ window.AEAnchors["build-measure-learn"] = {
   // over this deck in both windows, and R comes back. Without the jump (the student
   // build) the link opens the other deck's file.
   deck.addEventListener("click", function (e) {
-    var a = e.target.closest("a[data-circle-go]");
+    var a = e.target.closest("a[data-circle-go], a.derive-link[href*='.htm']");
     if (!a) return;
     e.stopPropagation();
     if (!jumpBase) return;
     var u;
-    try { u = new URL(a.dataset.circleGo, location.href); } catch (x) { return; }
+    try { u = new URL(a.dataset.circleGo || a.getAttribute("href"), location.href); } catch (x) { return; }
     if (u.origin !== location.origin) return;
     e.preventDefault();
     pushTrail();
@@ -7239,6 +7590,12 @@ window.AEAnchors["build-measure-learn"] = {
     if (!link) return;
     e.preventDefault();
     var to = parseInt(link.dataset.goto, 10);
+    if (link.hasAttribute("data-back")) {
+      var back = dvFrom && dvFrom.from === to ? dvFrom.step : maxStep(slides[to]);
+      dvFrom = null;
+      show(to, back);
+      return;
+    }
     if (link.hasAttribute("data-slide-ref")) {
       transferReturn = { from: cur, to: to };
       show(to, maxStep(slides[to]));
